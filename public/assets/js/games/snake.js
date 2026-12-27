@@ -18,9 +18,9 @@ class SnakeGame {
 
   setDifficulty(level) {
     const defs = {
-      easy: { cols: 20, rows: 20, box: 20, speed: 120, label: "Slow" },
-      medium: { cols: 25, rows: 20, box: 16, speed: 90, label: "Normal" },
-      hard: { cols: 30, rows: 24, box: 14, speed: 65, label: "Fast" },
+      easy: { cols: 20, rows: 20, box: 24, speed: 120, label: "Slow" },
+      medium: { cols: 25, rows: 20, box: 20, speed: 90, label: "Normal" },
+      hard: { cols: 30, rows: 24, box: 17, speed: 65, label: "Fast" },
     };
     this.level = level;
     this.cfg = defs[level] || defs.medium;
@@ -32,7 +32,7 @@ class SnakeGame {
     if (this.state !== "playing" && this.state !== "paused") {
       this.reset();
       this.draw();
-      this.drawOverlay("Press New Game or any arrow key");
+      this.drawOverlay("Press New game to start");
     }
   }
 
@@ -78,7 +78,7 @@ class SnakeGame {
       this.intervalId = null;
       this.state = "paused";
       this.ui.status.textContent = "Paused";
-      this.drawOverlay("Paused — press Space to resume");
+      this.drawOverlay("Paused");
     } else if (this.state === "paused") {
       this.state = "playing";
       this.ui.status.textContent = "Playing";
@@ -261,33 +261,39 @@ class SnakeGame {
     clearInterval(this.intervalId);
     this.intervalId = null;
     this.state = "over";
-    this.ui.status.textContent = "Game Over";
+    this.ui.status.textContent = "Game over";
     const isBest = this.saveBest();
     this.ui.statusMessage.textContent = isBest
-      ? `New best — ${this.score}! Press New Game to play again.`
-      : `Game over — score ${this.score}. Press New Game to try again.`;
-    this.drawOverlay(`Game Over — ${this.score}`);
+      ? `New best: ${this.score}!`
+      : `You scored ${this.score}. Press New game to try again.`;
+    this.drawOverlay("Game over");
   }
 
   updateUI() {
     this.ui.score.textContent = this.score;
   }
 
-  cssVar(name, fallback) {
-    const v = getComputedStyle(document.documentElement)
-      .getPropertyValue(name)
-      .trim();
-    return v || fallback;
+  // The page follows the system theme until the button is used
+  isDark() {
+    const theme = document.documentElement.dataset.theme;
+    return theme ? theme === "dark" : darkQuery.matches;
+  }
+
+  // Repaint after a theme change, putting back any message over the board
+  repaint() {
+    const text = this.overlayText;
+    this.draw();
+    if (text) this.drawOverlay(text);
   }
 
   draw() {
     const ctx = this.ctx;
     const { box } = this.cfg;
-    const isDark =
-      document.documentElement.getAttribute("data-theme") === "dark";
+    const isDark = this.isDark();
+    this.overlayText = null;
 
     // background
-    ctx.fillStyle = this.cssVar("--bg-secondary", isDark ? "#1f2129" : "#eef0f4");
+    ctx.fillStyle = getComputedStyle(this.canvas).backgroundColor;
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
     // grid (subtle) — drawn as one path instead of a stroke per line
@@ -375,11 +381,13 @@ class SnakeGame {
   }
 
   drawOverlay(text) {
+    this.overlayText = text;
     const ctx = this.ctx;
-    ctx.fillStyle = "rgba(0,0,0,0.55)";
+    const isDark = this.isDark();
+    ctx.fillStyle = isDark ? "rgba(0,0,0,0.55)" : "rgba(247,247,251,0.78)";
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "600 16px Poppins, system-ui, sans-serif";
+    ctx.fillStyle = isDark ? "#ffffff" : "#171927";
+    ctx.font = "600 22px Poppins, system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(text, this.canvas.width / 2, this.canvas.height / 2);
@@ -387,6 +395,7 @@ class SnakeGame {
 }
 
 // Wire up UI
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
 const canvas = document.getElementById("snakeCanvas");
 const ui = {
   score: document.getElementById("score"),
@@ -444,7 +453,8 @@ document.addEventListener("keydown", (e) => {
 });
 
 // Redraw when the theme flips so the board colors keep up
-new MutationObserver(() => game.draw()).observe(document.documentElement, {
+darkQuery.addEventListener("change", () => game.repaint());
+new MutationObserver(() => game.repaint()).observe(document.documentElement, {
   attributes: true,
   attributeFilter: ["data-theme"],
 });

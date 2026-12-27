@@ -281,8 +281,8 @@ function createMainServer() {
   app.use(requestLogger);
   app.use("/assets", createStaticMiddleware());
 
-  // Short window on purpose: pages and their JS/CSS are versionless, so a long
-  // HTML cache lets a stale page pair with freshly-deployed scripts.
+  // Short window on purpose: a page names the JS/CSS versions it needs, so new
+  // scripts only arrive once the page itself refreshes.
   const pageCache = (req, res, next) => {
     res.set("Cache-Control", "public, max-age=60");
     next();
@@ -598,8 +598,8 @@ function createGamesServer() {
   app.use(requestLogger);
   app.use("/assets", createStaticMiddleware());
 
-  // Short window on purpose: pages and their JS/CSS are versionless, so a long
-  // HTML cache lets a stale page pair with freshly-deployed scripts.
+  // Short window on purpose: a page names the JS/CSS versions it needs, so new
+  // scripts only arrive once the page itself refreshes.
   const pageCache = (req, res, next) => {
     res.set("Cache-Control", "public, max-age=60");
     next();

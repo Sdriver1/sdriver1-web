@@ -123,6 +123,8 @@ class Minesweeper {
     // Cell size is a CSS variable so the board can shrink on narrow screens
     grid.style.setProperty("--cols", this.cols);
     grid.style.gridTemplateColumns = `repeat(${this.cols}, var(--cell-size))`;
+    // Hard is too wide to sit beside the details
+    grid.closest(".game").classList.toggle("wide", this.cols > 16);
     grid.innerHTML = "";
     this.cellEls = [];
 
@@ -440,23 +442,23 @@ class Minesweeper {
       case "playing":
         statusEl.textContent = "Playing";
         messageEl.textContent = "";
-        messageEl.className = "game-status";
+        messageEl.className = "result";
         break;
       case "won": {
         statusEl.textContent = "Won!";
-        messageEl.className = "game-status win";
-        const best = this.newBestPending ? " 🏆 New best time!" : "";
+        messageEl.className = "result win";
+        const best = this.newBestPending ? " That’s a new best time." : "";
         messageEl.innerHTML =
-          "🎉 Congratulations! You cleared all mines!" +
-          `<br><small>Time: ${formatTime(this.timer)} &middot; ${this.difficulty}${best}</small>`;
+          "You cleared the board!" +
+          `<br><small>Finished in ${formatTime(this.timer)} on ${this.difficulty}.${best}</small>`;
         break;
       }
       case "lost":
         statusEl.textContent = "Lost";
-        messageEl.className = "game-status lose";
+        messageEl.className = "result lose";
         messageEl.innerHTML =
-          "💥 Game Over! You hit a mine!" +
-          "<br><small>💎 Gold = correct flags &middot; ❌ crossed = wrong flags &middot; 💣 red = missed mines</small>";
+          "You hit a mine." +
+          "<br><small>Red squares are mines you missed, gold ones you flagged, and crossed-out flags were wrong.</small>";
         break;
     }
   }
@@ -480,10 +482,8 @@ class Minesweeper {
     this.flagMode = !this.flagMode;
     const btn = el("flag-mode-btn");
     if (btn) {
-      btn.classList.toggle("active", this.flagMode);
       btn.setAttribute("aria-pressed", String(this.flagMode));
     }
-    setText("flag-mode-state", this.flagMode ? "Flag" : "Reveal");
   }
 
   changeDifficulty(newDifficulty) {

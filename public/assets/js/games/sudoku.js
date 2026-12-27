@@ -395,10 +395,8 @@ function toggleNoteMode() {
   noteMode = !noteMode;
   const btn = el("note-btn");
   if (btn) {
-    btn.classList.toggle("active", noteMode);
     btn.setAttribute("aria-pressed", String(noteMode));
   }
-  setText("note-state", noteMode ? "On" : "Off");
 }
 
 // --- Win check -------------------------------------------------------------
@@ -422,10 +420,10 @@ function checkWin() {
 
   const completionMsg = document.getElementById("completion-message");
   completionMsg.innerHTML =
-    "🎉 Congratulations! You solved the puzzle! 🎉" +
-    `<br><small>Time: ${formatTime(elapsedSeconds)} &middot; ${
+    "Solved!" +
+    `<br><small>Finished in ${formatTime(elapsedSeconds)} with ${
       hintsUsed === 0 ? "no hints" : `${hintsUsed} hint${hintsUsed === 1 ? "" : "s"}`
-    }</small>`;
+    }.</small>`;
   completionMsg.style.display = "block";
 
   cellEls.flat().forEach((cell, index) => {
@@ -438,7 +436,7 @@ function checkWin() {
     const currentBest = parseInt(localStorage.getItem(bestKey) || "0", 10);
     if (!currentBest || elapsedSeconds < currentBest) {
       localStorage.setItem(bestKey, String(elapsedSeconds));
-      completionMsg.innerHTML += "<br><small>🏆 New Best Time!</small>";
+      completionMsg.innerHTML += "<br><small>That’s a new best time.</small>";
       updateBestTime();
     }
   }
@@ -508,7 +506,7 @@ function newGame() {
 
   const status = document.getElementById("completion-message");
   status.style.display = "none";
-  status.innerHTML = "🎉 Congratulations! You solved the puzzle! 🎉";
+  status.innerHTML = "";
 
   const board = document.getElementById("sudoku-grid");
   board.classList.add("generating");
@@ -530,10 +528,8 @@ function newGame() {
     setText("hint-count", "0");
     const noteBtn = el("note-btn");
     if (noteBtn) {
-      noteBtn.classList.remove("active");
       noteBtn.setAttribute("aria-pressed", "false");
     }
-    setText("note-state", "Off");
 
     cellEls.flat().forEach((cell) => {
       cell.classList.remove("celebrate", "hint");

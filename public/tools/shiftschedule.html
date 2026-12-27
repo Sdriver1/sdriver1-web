@@ -1,132 +1,127 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Shift Schedule Maker</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="../assets/css/tools/shiftschedule.css" />
-  </head>
-  <body>
-    <header>
-      <div class="header-inner">
-        <div class="header-logo">Shift Schedule Maker</div>
-        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle between light and dark theme">
-          <span id="theme-icon"> </span>
-        </button>
-      </div>
-    </header>
+<!doctype html>
+<html lang="en">
 
-    <main>
-      <!-- Live Tracker -->
-      <section class="live-tracker-section">
-        <div class="tracker-card" id="trackerCard">
-          <div class="tracker-clock" id="trackerClock">--:-- --</div>
-          <div class="tracker-status" id="trackerStatus">No shift loaded</div>
-          <div class="tracker-detail" id="trackerDetail">Configure your shift below to get started</div>
-          <div class="tracker-progress-wrap" id="progressWrap" style="display:none">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shift schedule | Steven Driver</title>
+  <meta name="description" content="Turn a list of spots into a full shift rotation, with a live view of where you should be now." />
+  <meta name="theme-color" content="#f7f7fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#14151c" media="(prefers-color-scheme: dark)" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://tools.sdriver1.me/shift" />
+  <meta property="og:title" content="Shift schedule" />
+  <meta property="og:description" content="Turn a list of spots into a full shift rotation, with a live view of where you should be now." />
+
+  <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+  <link rel="icon" href="/assets/svg/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/favicon.png" />
+
+  <!-- Set the saved theme before anything paints -->
+  <script>
+    try {
+      const saved = localStorage.getItem("theme");
+      if (saved) document.documentElement.dataset.theme = saved;
+    } catch {}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/draft.css?v=3" />
+  <link rel="stylesheet" href="/assets/css/apps.css?v=20261227" />
+  <link rel="stylesheet" href="/assets/css/tools/shiftschedule.css?v=20261227" />
+</head>
+
+<body class="app">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="me" href="https://sdriver1.me"><img src="/assets/images/profile.png" alt="" width="36" height="36" />Steven Driver</a>
+      <nav aria-label="Main">
+        <a href="/">Tools</a>
+        <a href="/shift" aria-current="page">Shift schedule</a>
+        <a href="/change">Change practice</a>
+      </nav>
+      <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <div class="shift">
+      <h1>Shift schedule</h1>
+      <p class="lead">Enter your hours and the spots you rotate through. You get the whole shift laid out, and where you should be right now.</p>
+
+      <section class="tracker-card" id="trackerCard" aria-label="Right now">
+        <div class="tracker-clock" id="trackerClock">--:--</div>
+        <div>
+          <div class="tracker-status" id="trackerStatus">No shift yet</div>
+          <div class="tracker-detail" id="trackerDetail">Set your hours and spots below</div>
+          <div class="tracker-progress-wrap" id="progressWrap" style="display: none">
             <div class="tracker-progress-bar" id="progressBar"></div>
           </div>
           <div class="tracker-next" id="trackerNext"></div>
         </div>
       </section>
 
-      <div class="layout-columns">
-        <!-- Setup Panel -->
-        <aside class="setup-panel">
-
-          <!-- Shift Hours -->
-          <div class="setup-block">
-            <div class="setup-block-title">Shift Hours</div>
-            <div class="time-inputs">
-              <div>
-                <label for="shiftStart">Start</label>
-                <input type="time" id="shiftStart" />
-              </div>
-              <div>
-                <label for="shiftEnd">End</label>
-                <input type="time" id="shiftEnd" />
-              </div>
+      <div class="shift-cols">
+        <div class="setup">
+          <section class="panel">
+            <h2>Shift hours</h2>
+            <div class="times">
+              <label>Start <input type="time" id="shiftStart" /></label>
+              <label>End <input type="time" id="shiftEnd" /></label>
             </div>
-          </div>
+          </section>
 
-          <!-- Rotation Spots -->
-          <div class="setup-block">
-            <div class="setup-block-title">Rotation Spots</div>
+          <section class="panel">
+            <h2>Spots</h2>
             <div id="spotsList"></div>
-            <form id="addSpotForm" class="add-spot-form">
-              <div class="add-spot-row">
-                <input type="text" id="spotName" class="spot-name-input" placeholder="Spot name (e.g. Main 1)" required />
-                <div class="spot-dur-group">
-                  <input type="number" id="spotDuration" class="spot-dur-input" placeholder="15" min="1" max="999" required />
-                  <span class="dur-unit">min</span>
-                </div>
-                <button type="submit" class="btn-add">Add</button>
-              </div>
-              <label class="checkbox-label spot-break-toggle">
-                <input type="checkbox" id="spotIsBreak" />
-                <span class="checkbox-custom"></span>
-                Mark as Break
-              </label>
-            </form>
             <div class="rotation-summary" id="rotationSummary"></div>
-          </div>
+            <form class="add-spot" id="addSpotForm">
+              <label>Name <input type="text" id="spotName" placeholder="Main 1" autocomplete="off" required /></label>
+              <label>Minutes <input type="number" id="spotDuration" placeholder="15" min="1" max="999" required /></label>
+              <button class="btn primary" type="submit">Add</button>
+              <label class="check"><input type="checkbox" id="spotIsBreak" /> This is a break</label>
+            </form>
+            <button class="btn danger" id="clearSpots" type="button" style="display: none">Clear all spots</button>
+          </section>
+        </div>
 
-          <button class="btn-danger" id="clearSpots" style="display:none">Clear All Spots</button>
-        </aside>
-
-        <!-- Schedule Panel -->
-        <section class="schedule-section">
-          <div class="schedule-section-header">
-            <div class="setup-block-title" style="margin-bottom:0">Schedule</div>
-            <div class="schedule-meta" id="scheduleMeta"></div>
+        <section class="panel">
+          <div class="schedule-head">
+            <h2>Schedule</h2>
+            <span class="schedule-meta" id="scheduleMeta"></span>
           </div>
-          <div class="schedule-empty" id="scheduleEmpty">Add spots and set shift hours to generate your schedule.</div>
+          <p class="schedule-empty" id="scheduleEmpty">Your rotation shows up here once you’ve set your hours and added a spot.</p>
           <div id="scheduleOutput"></div>
         </section>
       </div>
-    </main>
-
-    <script src="../assets/js/tools/shiftschedule.js"></script>
-
-  <footer>
-    <div class="footer-content">
-      <div class="footer-left">
-        &copy; 2025 Steven Driver. All Rights Reserved.
-      </div>
-      <div class="footer-right">
-        <a href="https://bsky.app/profile/sdriver1.me" target="_blank" title="Bluesky">
-          <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/bluesky.svg" alt="Bluesky" class="footer-icon" />
-        </a>
-        <a href="https://discord.com/users/691506668781174824" target="_blank" title="Discord">
-          <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/discord.svg" alt="Discord" class="footer-icon" />
-        </a>
-        <a href="mailto:sdriver@sdriver1.me" title="Email">
-          <img id="icon-email" alt="Email" class="footer-icon" />
-        </a>
-        <a href="https://github.com/Sdriver1" target="_blank" title="GitHub">
-          <img id="icon-github" alt="GitHub" class="footer-icon" />
-        </a>
-        <a href="https://www.instagram.com/sdriver_1/" target="_blank" title="Instagram">
-          <img src="../assets/svg/instagram.svg" alt="Instagram" class="footer-icon" />
-        </a>
-        <a href="https://sdriver1.me/linkedin" target="_blank" title="LinkedIn">
-          <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/linkedin.svg" alt="LinkedIn" class="footer-icon" />
-        </a>
-        <a href="https://twitch.tv/sdriver1" target="_blank" title="Twitch">
-          <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/twitch.svg" alt="Twitch" class="footer-icon" />
-        </a>
-        <a href="https://x.com/sdriver_1" target="_blank" title="Twitter / X">
-          <img id="icon-x" alt="X" class="footer-icon" />
-        </a>
-        <a href="https://www.youtube.com/@sdriver_1" target="_blank" title="YouTube">
-          <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/youtube.svg" alt="YouTube" class="footer-icon" />
-        </a>
-      </div>
     </div>
+  </main>
+
+  <footer class="wrap foot">
+    <span>© 2026 Steven Driver · <a href="mailto:sdriver@sdriver1.me">sdriver@sdriver1.me</a></span>
+    <ul>
+      <li><a href="https://github.com/Sdriver1"><img class="mono" src="/assets/svg/brand/github.svg" alt="GitHub" /></a></li>
+      <li><a href="https://sdriver1.me/linkedin"><img class="mono" src="/assets/svg/brand/linkedin.svg" alt="LinkedIn" /></a></li>
+      <li><a href="https://discord.com/users/691506668781174824"><img class="mono" src="/assets/svg/brand/discord.svg" alt="Discord" /></a></li>
+      <li><a href="https://bsky.app/profile/sdriver1.me"><img class="mono" src="/assets/svg/brand/bluesky.svg" alt="Bluesky" /></a></li>
+      <li><a href="https://twitch.tv/sdriver1"><img class="mono" src="/assets/svg/brand/twitch.svg" alt="Twitch" /></a></li>
+      <li><a href="https://www.youtube.com/@sdriver_1"><img class="mono" src="/assets/svg/brand/youtube.svg" alt="YouTube" /></a></li>
+      <li><a href="https://www.instagram.com/sdriver_1/"><img class="mono" src="/assets/svg/brand/instagram.svg" alt="Instagram" /></a></li>
+      <li><a href="https://x.com/sdriver_1"><img class="mono" src="/assets/svg/brand/x.svg" alt="X" /></a></li>
+    </ul>
   </footer>
 
-  </body>
+  <script src="/assets/js/draft.js?v=3"></script>
+  <script src="/assets/js/tools/shiftschedule.js?v=20261227"></script>
+</body>
+
 </html>

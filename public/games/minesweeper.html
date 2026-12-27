@@ -1,203 +1,111 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Minesweeper | Steven Driver Games</title>
 
-    <link rel="icon" href="/assets/favicon.ico" sizes="any" />
-    <link rel="icon" href="/assets/svg/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/assets/favicon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap"
-      rel="stylesheet"
-    />
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Minesweeper | Steven Driver</title>
+  <meta name="description" content="Play Minesweeper in your browser: three sizes, chording, and best times saved on your device." />
+  <meta name="theme-color" content="#f7f7fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#14151c" media="(prefers-color-scheme: dark)" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://games.sdriver1.me/minesweeper" />
+  <meta property="og:title" content="Minesweeper" />
+  <meta property="og:description" content="Play Minesweeper in your browser: three sizes, chording, and best times saved on your device." />
 
-    <link rel="stylesheet" href="../assets/css/index.css?v=20261226" />
-    <link rel="stylesheet" href="../assets/css/games/minesweeper.css" />
-  </head>
+  <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+  <link rel="icon" href="/assets/svg/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/favicon.png" />
 
-  <body>
-    <header>
-      <nav>
-        <div class="logo">
-          <a href="https://sdriver1.me"
-            ><img src="../assets/images/profile.png" alt="Logo" loading="lazy"
-          /></a>
-        </div>
-        <button
-          id="mobile-toggle"
-          class="mobile-toggle"
-          aria-label="Toggle menu"
-        >
-          ☰
-        </button>
-        <div class="nav-links" id="nav-links" role="navigation" aria-label="Main navigation">
-          <a href="https://games.sdriver1.me" aria-label="Games Portal">Games Portal</a>
-          <a href="https://games.sdriver1.me/sudoku" aria-label="Sudoku">Sudoku</a>
-          <a href="https://games.sdriver1.me/2048" aria-label="2048">2048</a>
-          <a href="https://games.sdriver1.me/snake" aria-label="Snake">Snake</a>
-          <button
-            class="theme-toggle"
-            id="theme-toggle"
-            aria-label="Toggle between light and dark theme"
-          >
-            <span id="theme-icon"></span>
-          </button>
-        </div>
+  <!-- Set the saved theme before anything paints -->
+  <script>
+    try {
+      const saved = localStorage.getItem("theme");
+      if (saved) document.documentElement.dataset.theme = saved;
+    } catch {}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/draft.css?v=3" />
+  <link rel="stylesheet" href="/assets/css/apps.css?v=20261227" />
+  <link rel="stylesheet" href="/assets/css/games/minesweeper.css?v=20261227" />
+</head>
+
+<body class="app">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="me" href="https://sdriver1.me"><img src="/assets/images/profile.png" alt="" width="36" height="36" />Steven Driver</a>
+      <nav aria-label="Main">
+        <a href="/">Games</a>
+        <a href="/minesweeper" aria-current="page">Minesweeper</a>
+        <a href="/sudoku">Sudoku</a>
+        <a href="/snake">Snake</a>
+        <a href="/2048">2048</a>
       </nav>
-    </header>
+      <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+        </svg>
+      </button>
+    </div>
+  </header>
 
-    <main>
-      <div class="game-container">
-        <h1 class="game-title">💣 Minesweeper</h1>
-        <p class="game-subtitle"></p>
-        <div class="game-controls">
-          <select
-            id="difficulty"
-            class="difficulty-select"
-            aria-label="Select difficulty"
-          >
-            <option value="easy">Easy (9x9, 10 mines)</option>
-            <option value="medium">Medium (16x16, 40 mines)</option>
-            <option value="hard">Hard (30x16, 99 mines)</option>
+  <main id="main" class="wrap">
+    <div class="game">
+      <div class="game-info">
+        <h1>Minesweeper</h1>
+        <div class="actions">
+          <select id="difficulty" aria-label="Difficulty">
+            <option value="easy">Easy (9×9, 10 mines)</option>
+            <option value="medium">Medium (16×16, 40 mines)</option>
+            <option value="hard">Hard (30×16, 99 mines)</option>
           </select>
-          <button onclick="newGame()" class="new-game-btn">New Game</button>
-          <button
-            id="flag-mode-btn"
-            class="flag-mode-btn"
-            type="button"
-            aria-pressed="false"
-          >
-            🚩 Flag mode
-          </button>
+          <button class="btn primary" type="button" onclick="newGame()">New game</button>
+          <button class="btn touch-only" id="flag-mode-btn" type="button" aria-pressed="false">Flag mode</button>
         </div>
+        <dl class="stats">
+          <div><dt>Mines left</dt><dd id="mine-count">10</dd></div>
+          <div><dt>Time</dt><dd id="timer">00:00</dd></div>
+          <div><dt>Best</dt><dd id="best-time">--:--</dd></div>
+          <div><dt>Status</dt><dd id="game-status">Playing</dd></div>
+        </dl>
+      </div>
 
-        <div class="game-info">
-          <div>Mines: <span id="mine-count">10</span></div>
-          <div>Time: <span id="timer">00:00</span></div>
-          <div>Best: <span id="best-time">--:--</span></div>
-          <div class="touch-only">Tap: <span id="flag-mode-state">Reveal</span></div>
-          <div>Status: <span id="game-status">Playing</span></div>
-        </div>
-
+      <div class="game-board">
         <div class="board-scroll">
-          <div id="minesweeper-grid" class="minesweeper-grid"></div>
+          <div id="minesweeper-grid" class="minesweeper-grid board"></div>
         </div>
-
-        <div
-          id="status-message"
-          class="game-status"
-          role="status"
-          aria-live="polite"
-        ></div>
-
-        <div class="instructions">
-          Left click reveals &middot; right click flags &middot; click a
-          revealed number (or middle click) to clear its neighbours once you've
-          flagged that many mines. <kbd>R</kbd> starts a new game.
-          <span class="touch-only-inline">
-            On touch, tap to reveal and long press to flag &mdash; or switch on
-            Flag mode to flag with a single tap.
-          </span>
-        </div>
+        <div id="status-message" class="result" role="status" aria-live="polite"></div>
       </div>
-    </main>
 
-    <footer>
-      <div class="footer-content">
-        <div class="footer-left">
-          &copy; 2025 Steven Driver. All Rights Reserved.
-        </div>
-        <div class="footer-right">
-          <!-- Bluesky -->
-          <a
-            href="https://bsky.app/profile/sdriver1.me"
-            target="_blank"
-            title="Bluesky"
-          >
-            <img
-              src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/bluesky.svg"
-              alt="Bluesky"
-              class="footer-icon"
-            />
-          </a>
-          <!-- Discord -->
-          <a
-            href="https://discord.com/users/691506668781174824"
-            target="_blank"
-            title="Discord"
-          >
-            <img
-              src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/discord.svg"
-              alt="Discord"
-              class="footer-icon"
-            />
-          </a>
-          <!-- Email -->
-          <a href="mailto:sdriver@sdriver1.me" title="Email">
-            <img id="icon-email" alt="Email" class="footer-icon" />
-          </a>
-          <a href="https://github.com/Sdriver1" target="_blank" title="GitHub">
-            <img id="icon-github" alt="GitHub" class="footer-icon" />
-          </a>
-
-          <!-- Instagram -->
-          <a
-            href="https://www.instagram.com/sdriver_1/"
-            target="_blank"
-            title="Instagram"
-          >
-            <img
-              src="../assets/svg/instagram.svg"
-              alt="Instagram"
-              class="footer-icon"
-            />
-          </a>
-          <!-- LinkedIn -->
-          <a
-            href="https://sdriver1.me/linkedin"
-            target="_blank"
-            title="LinkedIn"
-          >
-            <img
-              src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/linkedin.svg"
-              alt="LinkedIn"
-              class="footer-icon"
-            />
-          </a>
-          <!-- Twitch -->
-          <a href="https://twitch.tv/sdriver1" target="_blank" title="Twitch">
-            <img
-              src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/twitch.svg"
-              alt="Twitch"
-              class="footer-icon"
-            />
-          </a>
-          <!-- X -->
-          <a href="https://x.com/sdriver_1" target="_blank" title="Twitter / X">
-            <img id="icon-x" alt="X" class="footer-icon" />
-          </a>
-          <!-- YouTube -->
-          <a
-            href="https://www.youtube.com/@sdriver_1"
-            target="_blank"
-            title="YouTube"
-          >
-            <img
-              src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/youtube.svg"
-              alt="YouTube"
-              class="footer-icon"
-            />
-          </a>
-        </div>
+      <div class="game-help">
+        <p>Click to reveal and right-click to flag. Once a number has all its flags, click it to clear the squares around it. <kbd>R</kbd> starts a new game.</p>
+        <p class="touch-only">On a touchscreen, tap to reveal and hold to flag. Flag mode makes a single tap place a flag.</p>
       </div>
-    </footer>
+    </div>
+  </main>
 
-    <script src="../assets/js/games/minesweeper.js"></script>
-    <script src="../assets/js/indexsite.js?v=20261226"></script>
-  </body>
+  <footer class="wrap foot">
+    <span>© 2026 Steven Driver · <a href="mailto:sdriver@sdriver1.me">sdriver@sdriver1.me</a></span>
+    <ul>
+      <li><a href="https://github.com/Sdriver1"><img class="mono" src="/assets/svg/brand/github.svg" alt="GitHub" /></a></li>
+      <li><a href="https://sdriver1.me/linkedin"><img class="mono" src="/assets/svg/brand/linkedin.svg" alt="LinkedIn" /></a></li>
+      <li><a href="https://discord.com/users/691506668781174824"><img class="mono" src="/assets/svg/brand/discord.svg" alt="Discord" /></a></li>
+      <li><a href="https://bsky.app/profile/sdriver1.me"><img class="mono" src="/assets/svg/brand/bluesky.svg" alt="Bluesky" /></a></li>
+      <li><a href="https://twitch.tv/sdriver1"><img class="mono" src="/assets/svg/brand/twitch.svg" alt="Twitch" /></a></li>
+      <li><a href="https://www.youtube.com/@sdriver_1"><img class="mono" src="/assets/svg/brand/youtube.svg" alt="YouTube" /></a></li>
+      <li><a href="https://www.instagram.com/sdriver_1/"><img class="mono" src="/assets/svg/brand/instagram.svg" alt="Instagram" /></a></li>
+      <li><a href="https://x.com/sdriver_1"><img class="mono" src="/assets/svg/brand/x.svg" alt="X" /></a></li>
+    </ul>
+  </footer>
+
+  <script src="/assets/js/draft.js?v=3"></script>
+  <script src="/assets/js/games/minesweeper.js?v=20261227"></script>
+</body>
+
 </html>

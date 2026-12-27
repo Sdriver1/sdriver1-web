@@ -283,10 +283,10 @@ function move(direction) {
 
   if (reached2048 && !hasWon) {
     hasWon = true;
-    showMessage("🎉 You Win! Keep going for a higher score.", "success");
+    showMessage("You made 2048! Keep going for a higher score.", "success");
   } else if (isGameOver()) {
     gameOver = true;
-    showMessage("💀 Game Over! 💀", "error");
+    showMessage("Game over. There are no moves left.", "error");
   }
 }
 
@@ -314,7 +314,7 @@ function showMessage(text, type) {
   const messageEl = document.getElementById("game-message");
   messageEl.textContent = text;
   messageEl.style.display = "block";
-  messageEl.className = `game-message ${type === "success" ? "win" : "lose"}`;
+  messageEl.className = `result ${type === "success" ? "win" : "lose"}`;
 }
 
 function newGame() {

@@ -72,7 +72,7 @@ function generateSchedule() {
       rotSpots.push({
         isBreak: !!spot.isBreak,
         name: spot.name,
-        color: spot.isBreak ? 'var(--break-border)' : spot.color,
+        color: spot.isBreak ? 'var(--break)' : spot.color,
         startMin: t,
         endMin: sEnd,
         rotationNum: rotNum,
@@ -114,19 +114,19 @@ function renderSpots() {
   list.innerHTML = '';
 
   spots.forEach((spot, idx) => {
-    const dotColor = spot.isBreak ? '#f59e0b' : spot.color;
+    const dotColor = spot.isBreak ? 'var(--break)' : spot.color;
     const row = document.createElement('div');
     row.className = `spot-row${spot.isBreak ? ' is-break' : ''}`;
     row.innerHTML = `
       <div class="spot-color-dot" style="background:${dotColor}"></div>
       <div class="spot-row-info">
-        <span class="spot-row-name">${spot.isBreak ? '☕ ' : ''}${spot.name}</span>
+        <span class="spot-row-name">${spot.name}</span>
         <span class="spot-row-dur">${spot.duration} min</span>
       </div>
       <div class="spot-row-actions">
-        <button class="spot-action-btn" data-action="up"   data-idx="${idx}" ${idx === 0                ? 'disabled' : ''}>▲</button>
-        <button class="spot-action-btn" data-action="down" data-idx="${idx}" ${idx === spots.length - 1 ? 'disabled' : ''}>▼</button>
-        <button class="spot-action-btn spot-del" data-action="del" data-idx="${idx}">×</button>
+        <button class="spot-action-btn" data-action="up"   data-idx="${idx}" aria-label="Move up" ${idx === 0                ? 'disabled' : ''}>▲</button>
+        <button class="spot-action-btn" data-action="down" data-idx="${idx}" aria-label="Move down" ${idx === spots.length - 1 ? 'disabled' : ''}>▼</button>
+        <button class="spot-action-btn spot-del" data-action="del" data-idx="${idx}" aria-label="Remove">×</button>
       </div>
     `;
     list.appendChild(row);
@@ -144,11 +144,7 @@ function renderSpots() {
   });
 
   const total = spots.reduce((s, sp) => s + sp.duration, 0);
-  const parts = spots.map(s => {
-    const c = s.isBreak ? '#f59e0b' : s.color;
-    return `<span style="color:${c};font-weight:500">${s.duration}m</span>`;
-  }).join(' + ');
-  summary.innerHTML = `${parts} = <strong>${total} min per cycle</strong>`;
+  summary.innerHTML = `One full rotation takes <strong>${fmtMin(total)}</strong>.`;
 }
 
 // ── Render schedule timeline ─────────────────────────────────────────────────
@@ -194,9 +190,9 @@ function renderSchedule(schedule) {
       const durSec   = (spot.endMin - spot.startMin) * 60;
       const elapsed  = isActive ? curSec - spot.startMin * 60 : (isPast ? durSec : 0);
       const pct      = durSec > 0 ? Math.min(100, Math.max(0, (elapsed / durSec) * 100)) : 0;
-      const dotColor = spot.isBreak ? '#f59e0b' : spot.color;
-      const barColor = spot.isBreak ? '#f59e0b' : spot.color;
-      const label    = spot.isBreak ? `☕ ${spot.name}` : spot.name;
+      const dotColor = spot.isBreak ? 'var(--break)' : spot.color;
+      const barColor = spot.isBreak ? 'var(--break)' : spot.color;
+      const label    = spot.name;
 
       const spotEl = document.createElement('div');
       spotEl.className = [
@@ -235,8 +231,8 @@ function updateTracker(schedule) {
 
   if (!schedule.length) {
     card.className = 'tracker-card';
-    statusEl.textContent = 'No shift loaded';
-    detailEl.textContent = 'Configure your shift below to get started';
+    statusEl.textContent = 'No shift yet';
+    detailEl.textContent = 'Set your hours and spots below';
     nextEl.textContent = '';
     progressWrap.style.display = 'none';
     return;
@@ -295,16 +291,16 @@ function updateTracker(schedule) {
 
   if (active.isBreak) {
     card.className = 'tracker-card on-break';
-    statusEl.textContent = `☕ ${active.name}`;
+    statusEl.textContent = active.name;
     detailEl.textContent = `${fmt12(minToStr(active.startMin))} – ${fmt12(minToStr(active.endMin))} · ${remLabel}`;
-    progressBar.style.background = '#f59e0b';
+    progressBar.style.background = 'var(--break)';
 
     // Find next non-break spot so the user knows where they're headed
     const nextWork = blocks.slice(activeIdx + 1).find(b => !b.isBreak);
     if (nextWork) {
       nextEl.innerHTML = `Next up: <strong>${nextWork.name}</strong> at ${fmt12(minToStr(nextWork.startMin))} · Rotation ${nextWork.rotationNum}`;
     } else if (nextBlock) {
-      nextEl.innerHTML = `Next: <strong>☕ ${nextBlock.name}</strong> at ${fmt12(minToStr(nextBlock.startMin))}`;
+      nextEl.innerHTML = `Next: <strong>${nextBlock.name}</strong> at ${fmt12(minToStr(nextBlock.startMin))}`;
     } else {
       nextEl.textContent = '';
     }
@@ -345,7 +341,7 @@ document.getElementById('addSpotForm').onsubmit = function (e) {
     name,
     duration,
     isBreak,
-    color: isBreak ? '#f59e0b' : nextColor(),
+    color: isBreak ? 'var(--break)' : nextColor(),
   });
   save();
   renderAll();
@@ -368,46 +364,6 @@ document.getElementById('clearSpots').onclick = function () {
     spots = []; colorIdx = 0; save(); renderAll();
   }
 };
-
-// ── Theme (matches main site) ─────────────────────────────────────────────────
-
-const svgSun  = `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2"  x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22"  x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4"  y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></g></svg>`;
-const svgMoon = `<svg viewBox="0 0 24 24" fill="none"><path d="M21 12.79A9 9 0 1111.21 3a7 7 0 109.79 9.79z" fill="currentColor"/></svg>`;
-
-function setThemeIcon(theme) {
-  const span = document.getElementById('theme-icon');
-  if (span) span.innerHTML = theme === 'dark' ? svgSun : svgMoon;
-}
-
-function updateFooterIcons(theme) {
-  const isDark = theme === 'dark';
-  const base   = '../assets/svg/';
-  const email  = document.getElementById('icon-email');
-  const github = document.getElementById('icon-github');
-  const x      = document.getElementById('icon-x');
-  if (email)  email.src  = base + (isDark ? 'email-darkmode.svg'  : 'email-lightmode.svg');
-  if (github) github.src = base + (isDark ? 'github-darkmode.svg' : 'github-lightmode.svg');
-  if (x)      x.src      = base + (isDark ? 'x-darkmode.svg'      : 'x-lightmode.svg');
-}
-
-function setupTheme() {
-  const toggle = document.getElementById('theme-toggle');
-  const mq     = window.matchMedia('(prefers-color-scheme: dark)');
-  const stored = localStorage.getItem('theme');
-  let theme    = stored || (mq.matches ? 'dark' : 'light');
-  document.documentElement.setAttribute('data-theme', theme);
-  setThemeIcon(theme);
-  updateFooterIcons(theme);
-  toggle.addEventListener('click', () => {
-    theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('theme', theme);
-    setThemeIcon(theme);
-    updateFooterIcons(theme);
-  });
-}
-
-setupTheme();
 
 // Init
 document.getElementById('shiftStart').value = config.start || '';

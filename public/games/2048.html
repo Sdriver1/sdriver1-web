@@ -1,190 +1,102 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>2048 | Steven Driver Games</title>
 
-    <link rel="icon" href="/assets/favicon.ico" sizes="any" />
-    <link rel="icon" href="/assets/svg/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/assets/favicon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap"
-      rel="stylesheet"
-    />
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2048 | Steven Driver</title>
+  <meta name="description" content="Play 2048 in your browser, with undo and swipe controls." />
+  <meta name="theme-color" content="#f7f7fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#14151c" media="(prefers-color-scheme: dark)" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://games.sdriver1.me/2048" />
+  <meta property="og:title" content="2048" />
+  <meta property="og:description" content="Play 2048 in your browser, with undo and swipe controls." />
 
-    <link rel="stylesheet" href="../assets/css/index.css?v=20261226" />
-    <link rel="stylesheet" href="../assets/css/games/2048.css" />
-  </head>
+  <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+  <link rel="icon" href="/assets/svg/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/favicon.png" />
 
-  <body>
-    <header>
-      <nav>
-        <div class="logo">
-          <a href="https://sdriver1.me"
-            ><img src="../assets/images/profile.png" alt="Logo" loading="lazy"
-          /></a>
-        </div>
-        <button
-          id="mobile-toggle"
-          class="mobile-toggle"
-          aria-label="Toggle menu"
-        >
-          ☰
-        </button>
-        <div
-          class="nav-links"
-          id="nav-links"
-          role="navigation"
-          aria-label="Main navigation"
-        >
-          <a href="https://games.sdriver1.me" aria-label="Games Portal">Games Portal</a>
-          <a href="https://games.sdriver1.me/minesweeper" aria-label="Minesweeper">Minesweeper</a>
-          <a href="https://games.sdriver1.me/sudoku" aria-label="Sudoku">Sudoku</a>
-          <a href="https://games.sdriver1.me/snake" aria-label="Snake">Snake</a>
-          <button
-            class="theme-toggle"
-            id="theme-toggle"
-            aria-label="Toggle between light and dark theme"
-          >
-            <span id="theme-icon"></span>
-          </button>
-        </div>
+  <!-- Set the saved theme before anything paints -->
+  <script>
+    try {
+      const saved = localStorage.getItem("theme");
+      if (saved) document.documentElement.dataset.theme = saved;
+    } catch {}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/draft.css?v=3" />
+  <link rel="stylesheet" href="/assets/css/apps.css?v=20261227" />
+  <link rel="stylesheet" href="/assets/css/games/2048.css?v=20261227" />
+</head>
+
+<body class="app">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="me" href="https://sdriver1.me"><img src="/assets/images/profile.png" alt="" width="36" height="36" />Steven Driver</a>
+      <nav aria-label="Main">
+        <a href="/">Games</a>
+        <a href="/minesweeper">Minesweeper</a>
+        <a href="/sudoku">Sudoku</a>
+        <a href="/snake">Snake</a>
+        <a href="/2048" aria-current="page">2048</a>
       </nav>
-    </header>
+      <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+        </svg>
+      </button>
+    </div>
+  </header>
 
-    <main>
-      <div class="game-container">
-        <h1 class="game-title">🎯 2048</h1>
-        <p class="game-subtitle">
-          Slide numbered tiles on a grid to combine them and create a tile with
-          the number 2048!
-        </p>
-
-        <div class="game-controls">
-          <button class="btn new-game-btn" onclick="newGame()">New Game</button>
-          <button class="btn undo-btn" id="undo-btn" disabled>Undo</button>
+  <main id="main" class="wrap">
+    <div class="game">
+      <div class="game-info">
+        <h1>2048</h1>
+        <div class="actions">
+          <button class="btn primary" type="button" onclick="newGame()">New game</button>
+          <button class="btn" id="undo-btn" type="button" disabled>Undo</button>
         </div>
-
-        <div class="score-info">
-          <div class="score-box">Score: <span id="score">0</span></div>
-          <div class="score-box">Best: <span id="best-score">0</span></div>
-        </div>
-
-        <div class="game-board">
-          <div class="grid-container" id="grid-container"></div>
-        </div>
-
-        <div
-          id="game-message"
-          class="game-message"
-          style="display: none"
-          role="status"
-          aria-live="polite"
-        ></div>
-
-        <div class="instructions">
-          Arrow keys or WASD to move tiles &middot; Z to undo your last move
-          &middot; swipe on the board on mobile. When two tiles with the same
-          number touch, they merge into one!
-        </div>
+        <dl class="stats">
+          <div><dt>Score</dt><dd id="score">0</dd></div>
+          <div><dt>Best</dt><dd id="best-score">0</dd></div>
+        </dl>
       </div>
-    </main>
 
-    <footer>
-      <div class="footer-content">
-        <div class="footer-left">
-          &copy; 2025 Steven Driver. All Rights Reserved.
-        </div>
-        <div class="footer-right">
-          <!-- Bluesky -->
-          <a
-            href="https://bsky.app/profile/sdriver1.me"
-            target="_blank"
-            title="Bluesky"
-          >
-            <img
-              src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/bluesky.svg"
-              alt="Bluesky"
-              class="footer-icon"
-            />
-          </a>
-          <!-- Discord -->
-          <a
-            href="https://discord.com/users/691506668781174824"
-            target="_blank"
-            title="Discord"
-          >
-            <img
-              src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/discord.svg"
-              alt="Discord"
-              class="footer-icon"
-            />
-          </a>
-          <!-- Email -->
-          <a href="mailto:sdriver@sdriver1.me" title="Email">
-            <img id="icon-email" alt="Email" class="footer-icon" />
-          </a>
-          <a href="https://github.com/Sdriver1" target="_blank" title="GitHub">
-            <img id="icon-github" alt="GitHub" class="footer-icon" />
-          </a>
-
-          <!-- Instagram -->
-          <a
-            href="https://www.instagram.com/sdriver_1/"
-            target="_blank"
-            title="Instagram"
-          >
-            <img
-              src="../assets/svg/instagram.svg"
-              alt="Instagram"
-              class="footer-icon"
-            />
-          </a>
-          <!-- LinkedIn -->
-          <a
-            href="https://sdriver1.me/linkedin"
-            target="_blank"
-            title="LinkedIn"
-          >
-            <img
-              src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/linkedin.svg"
-              alt="LinkedIn"
-              class="footer-icon"
-            />
-          </a>
-          <!-- Twitch -->
-          <a href="https://twitch.tv/sdriver1" target="_blank" title="Twitch">
-            <img
-              src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/twitch.svg"
-              alt="Twitch"
-              class="footer-icon"
-            />
-          </a>
-          <!-- X -->
-          <a href="https://x.com/sdriver_1" target="_blank" title="Twitter / X">
-            <img id="icon-x" alt="X" class="footer-icon" />
-          </a>
-          <!-- YouTube -->
-          <a
-            href="https://www.youtube.com/@sdriver_1"
-            target="_blank"
-            title="YouTube"
-          >
-            <img
-              src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/youtube.svg"
-              alt="YouTube"
-              class="footer-icon"
-            />
-          </a>
-        </div>
+      <div class="game-board">
+        <div class="grid-container board" id="grid-container"></div>
+        <div id="game-message" class="result" style="display: none" role="status" aria-live="polite"></div>
       </div>
-    </footer>
 
-    <script src="../assets/js/indexsite.js?v=20261226"></script>
-    <script src="../assets/js/games/2048.js"></script>
-  </body>
+      <div class="game-help">
+        <p>Slide the tiles with the arrow keys or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, or swipe on the board. Two tiles with the same number merge into one.</p>
+        <p><kbd>Z</kbd> undoes your last move.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="wrap foot">
+    <span>© 2026 Steven Driver · <a href="mailto:sdriver@sdriver1.me">sdriver@sdriver1.me</a></span>
+    <ul>
+      <li><a href="https://github.com/Sdriver1"><img class="mono" src="/assets/svg/brand/github.svg" alt="GitHub" /></a></li>
+      <li><a href="https://sdriver1.me/linkedin"><img class="mono" src="/assets/svg/brand/linkedin.svg" alt="LinkedIn" /></a></li>
+      <li><a href="https://discord.com/users/691506668781174824"><img class="mono" src="/assets/svg/brand/discord.svg" alt="Discord" /></a></li>
+      <li><a href="https://bsky.app/profile/sdriver1.me"><img class="mono" src="/assets/svg/brand/bluesky.svg" alt="Bluesky" /></a></li>
+      <li><a href="https://twitch.tv/sdriver1"><img class="mono" src="/assets/svg/brand/twitch.svg" alt="Twitch" /></a></li>
+      <li><a href="https://www.youtube.com/@sdriver_1"><img class="mono" src="/assets/svg/brand/youtube.svg" alt="YouTube" /></a></li>
+      <li><a href="https://www.instagram.com/sdriver_1/"><img class="mono" src="/assets/svg/brand/instagram.svg" alt="Instagram" /></a></li>
+      <li><a href="https://x.com/sdriver_1"><img class="mono" src="/assets/svg/brand/x.svg" alt="X" /></a></li>
+    </ul>
+  </footer>
+
+  <script src="/assets/js/draft.js?v=3"></script>
+  <script src="/assets/js/games/2048.js?v=20261227"></script>
+</body>
+
 </html>

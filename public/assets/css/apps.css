@@ -1,0 +1,89 @@
+/* Games and tools sites. Loads after draft.css, which supplies the colors,
+   header, buttons and footer. */
+:root {
+  --tile: light-dark(#cdd2ea, #3d425a);
+  --tile-hover: light-dark(#b9c0e2, #4c5270);
+  --green: light-dark(#2e8b57, #4fae78);
+  --red: light-dark(#d0323f, #e8606a);
+  --gold: light-dark(#e3b341, #d3a23a);
+  /* Minesweeper digits */
+  --n1: light-dark(#2456c7, #86b1ff);
+  --n2: light-dark(#1f7a3d, #6fcf8e);
+  --n3: light-dark(#c02c3a, #ff8a90);
+  --n4: light-dark(#6d28a8, #c79bff);
+  --n5: light-dark(#a04a00, #ffb066);
+  --n6: light-dark(#00707a, #5fd3dc);
+  --n7: light-dark(#171927, #eceef6);
+  --n8: light-dark(#565b72, #a7acc2);
+}
+
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+.app main { flex: 1; width: 100%; padding-block: 48px 0; }
+.app .foot { width: 100%; margin-top: 64px; }
+.top nav a[aria-current] { color: var(--accent); }
+.app h1 { font-size: clamp(2rem, 4vw, 2.75rem); letter-spacing: -0.02em; }
+.app .lead { margin: 12px 0 36px; }
+kbd { font: 0.85em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0.1em 0.4em; }
+
+/* Form controls */
+select, input { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+input[type="checkbox"] { width: 20px; height: 20px; padding: 0; accent-color: var(--accent); flex-shrink: 0; }
+input::placeholder { color: var(--muted); opacity: 1; }
+select:hover, input:hover { border-color: var(--accent); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; border-color: var(--line); }
+.btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+
+/* Home pages: a grid of things to open */
+.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 32px 24px; }
+.pick { color: inherit; text-decoration: none; }
+.pick .art { display: block; width: 100%; border: 1px solid var(--line); border-radius: var(--radius); background: var(--sunk); transition: border-color 0.15s; }
+.pick:hover .art { border-color: var(--accent); }
+.pick:hover h2 { color: var(--accent); }
+.pick h2 { font-size: 1.15rem; letter-spacing: 0; margin: 16px 0 4px; }
+.pick p { font-size: 0.95rem; color: var(--muted); }
+.picks.two { grid-template-columns: repeat(2, minmax(0, 400px)); gap: 32px; }
+
+/* A game: details on the left, board on the right */
+.game { display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-areas: "info board" "help board"; grid-template-rows: auto 1fr; gap: 24px 56px; }
+.game-info { grid-area: info; }
+.game-board { grid-area: board; min-width: 0; }
+.game-help { grid-area: help; font-size: 0.95rem; color: var(--muted); }
+.game-help p + p { margin-top: 10px; }
+.game .actions { margin: 20px 0 24px; }
+.game .actions select { flex: 1 1 100%; }
+.game .actions .btn { padding-inline: 16px; }
+.game .stats { margin: 0; gap: 12px 22px; }
+.game .stats dd { font-size: 1.3rem; }
+/* Boards too wide to sit beside the details */
+.game.wide { grid-template-columns: minmax(0, 1fr); grid-template-areas: "info" "board" "help"; }
+.game.wide .actions select { flex: 0 1 auto; }
+.board { margin-inline: auto; border-radius: var(--radius); }
+
+.result { font-weight: 500; text-align: center; margin: 20px auto 0; max-width: 34em; min-height: 1.65em; }
+.result small { font-size: 0.9rem; font-weight: 400; color: var(--muted); }
+.result.win { color: var(--up); }
+.result.lose { color: var(--down); }
+
+@media (max-width: 900px) {
+  .game { grid-template-columns: minmax(0, 1fr); grid-template-areas: "info" "board" "help"; gap: 24px; }
+  .game .actions { margin: 14px 0 18px; }
+  .game .actions select { flex: 1 1 auto; }
+}
+@media (max-width: 640px) {
+  /* Leave the screen to the board */
+  .top { position: static; }
+  .top nav a { font-size: clamp(0.78rem, 3.9vw, 0.9rem); }
+  .app .top nav { gap: 6px; }
+  .app main { padding-top: 28px; }
+  .app .lead { margin: 8px 0 24px; font-size: 1rem; }
+  .game .stats { gap: 8px 20px; }
+  .game .stats dd { font-size: 1.15rem; }
+  .game .stats dt { font-size: 0.8rem; }
+  .btn { padding-inline: 16px; }
+  .picks, .picks.two { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .pick { display: grid; grid-template-columns: 132px minmax(0, 1fr); column-gap: 16px; }
+  .pick .art { grid-row: 1 / 3; }
+  .pick h2 { margin: 0 0 2px; align-self: end; }
+  .pick p { font-size: 0.9rem; line-height: 1.5; }
+}

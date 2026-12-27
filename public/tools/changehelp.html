@@ -1,384 +1,117 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Change Counting Practice</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <style>
-      :root {
-        --pink: #ff69b4;
-        --pink-dark: #e04897;
-        --purple: #a259f7;
-        --bg: #fff0f8;
-        --card-bg: #fff6fb;
-      }
-      body {
-        font-family: "Segoe UI", sans-serif;
-        background: linear-gradient(135deg, var(--bg), #f3e6fc 100%);
-        color: #3a234a;
-        padding: 2em;
-        margin: 0;
-      }
-      .container {
-        max-width: 420px;
-        background: var(--card-bg);
-        padding: 2.2em 2em 2.5em 2em;
-        margin: 2.5em auto;
-        border-radius: 1.5em;
-        box-shadow: 0 4px 24px #e895f4cc;
-        border: 2px solid var(--pink);
-        position: relative;
-        overflow: visible;
-      }
-      h2 {
-        color: var(--pink-dark);
-        margin-bottom: 1em;
-        text-align: center;
-        letter-spacing: 1px;
-      }
-      label {
-        font-weight: 500;
-        color: var(--purple);
-      }
-      input[type="number"],
-      input[type="text"] {
-        width: 5em;
-        font-size: 1em;
-        padding: 0.3em 0.5em;
-        border-radius: 0.5em;
-        border: 1.5px solid var(--pink);
-        background: #fff;
-        margin-left: 0.4em;
-        margin-right: 1em;
-        color: #b30a69;
-      }
-      button {
-        background: var(--pink);
-        color: #fff;
-        border: none;
-        padding: 0.7em 1.5em;
-        font-size: 1.1em;
-        border-radius: 0.8em;
-        cursor: pointer;
-        transition: background 0.18s;
-        margin-top: 1em;
-        margin-bottom: 1em;
-        position: relative;
-        overflow: visible;
-      }
-      button:hover {
-        background: var(--pink-dark);
-      }
-      #newProblem {
-        background: var(--purple);
-        float: right;
-        margin-left: 1em;
-        margin-top: 1em;
-      }
-      .result,
-      .breakdown-result {
-        margin-top: 1em;
-        font-size: 1.13em;
-        min-height: 2em;
-        font-weight: 500;
-      }
-      .correct {
-        color: #d200a4;
-      }
-      .wrong {
-        color: #960036;
-      }
-      .flex {
-        display: flex;
-        gap: 1em;
-        align-items: center;
-        margin-top: 0.4em;
-      }
-      .breakdown-form {
-        margin-top: 1.7em;
-        padding: 1.1em 0.5em 0.1em 0.5em;
-        border-radius: 1em;
-        border: 1.5px dashed var(--purple);
-        background: #fbe1f3;
-        box-shadow: 0 2px 12px #ffd0ef44;
-      }
-      ul {
-        margin: 0.7em 0 0 0.7em;
-      }
-      .confetti {
-        pointer-events: none;
-        position: fixed;
-        left: 0;
-        top: 0;
-        width: 100vw;
-        height: 100vh;
-        z-index: 9999;
-        overflow: visible;
-        pointer-events: none;
-      }
-      .confetti-piece {
-        position: absolute;
-        width: 10px;
-        height: 18px;
-        border-radius: 3px;
-        opacity: 0.88;
-        will-change: transform, opacity;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <h2>Change Counting Practice</h2>
-      <div id="problem"></div>
-      <!-- Step 1: Guess the total change -->
-      <form id="totalForm" autocomplete="off">
-        <label for="changeGuess"
-          >How much change should you give back? ($)</label
-        >
-        <input
-          type="text"
-          id="changeGuess"
-          required
-          pattern="^\d+(\.\d{2})$"
-          placeholder="e.g. 3.27"
-          maxlength="6"
-          autocomplete="off"
-        />
-        <button type="submit" id="checkTotalBtn">Check</button>
-        <button type="button" id="newProblem" style="float: right">
-          New Item
-        </button>
-      </form>
-      <div class="result" id="result"></div>
 
-      <!-- Step 2: Breakdown fields, shown only if step 1 is correct -->
-      <form
-        id="breakdownForm"
-        class="breakdown-form"
-        style="display: none"
-        autocomplete="off"
-      >
-        <div
-          style="
-            font-weight: 600;
-            color: var(--pink-dark);
-            margin-bottom: 0.3em;
-          "
-        >
-          Enter coins & bills to make correct change:
-        </div>
-        <div class="flex">
-          <label>Quarters</label>
-          <input type="number" min="0" id="quarters" value="0" />
-        </div>
-        <div class="flex">
-          <label>Dimes</label>
-          <input type="number" min="0" id="dimes" value="0" />
-        </div>
-        <div class="flex">
-          <label>Nickels</label>
-          <input type="number" min="0" id="nickels" value="0" />
-        </div>
-        <div class="flex">
-          <label>Pennies</label>
-          <input type="number" min="0" id="pennies" value="0" />
-        </div>
-        <div class="flex">
-          <label>$1 Bills</label>
-          <input type="number" min="0" id="ones" value="0" />
-        </div>
-        <div class="flex">
-          <label>$5 Bills</label>
-          <input type="number" min="0" id="fives" value="0" />
-        </div>
-        <div class="flex">
-          <label>$10 Bills</label>
-          <input type="number" min="0" id="tens" value="0" />
-        </div>
-        <div class="flex">
-          <label>$20 Bills</label>
-          <input type="number" min="0" id="twenties" value="0" />
-        </div>
-        <button type="submit" id="breakdownBtn">Check Breakdown</button>
-      </form>
-      <div class="breakdown-result" id="breakdownResult"></div>
-      <div class="confetti" id="confetti"></div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Change practice | Steven Driver</title>
+  <meta name="description" content="Practice working out the change for a sale and counting it out in bills and coins." />
+  <meta name="theme-color" content="#f7f7fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#14151c" media="(prefers-color-scheme: dark)" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://tools.sdriver1.me/change" />
+  <meta property="og:title" content="Change practice" />
+  <meta property="og:description" content="Practice working out the change for a sale and counting it out in bills and coins." />
+
+  <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+  <link rel="icon" href="/assets/svg/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/favicon.png" />
+
+  <!-- Set the saved theme before anything paints -->
+  <script>
+    try {
+      const saved = localStorage.getItem("theme");
+      if (saved) document.documentElement.dataset.theme = saved;
+    } catch {}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/draft.css?v=3" />
+  <link rel="stylesheet" href="/assets/css/apps.css?v=20261227" />
+  <link rel="stylesheet" href="/assets/css/tools/change.css?v=20261227" />
+</head>
+
+<body class="app">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="me" href="https://sdriver1.me"><img src="/assets/images/profile.png" alt="" width="36" height="36" />Steven Driver</a>
+      <nav aria-label="Main">
+        <a href="/">Tools</a>
+        <a href="/shift">Shift schedule</a>
+        <a href="/change" aria-current="page">Change practice</a>
+      </nav>
+      <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+        </svg>
+      </button>
     </div>
-    <script>
-      // Coin/bill values in cents
-      const VALUES = {
-        quarters: 25,
-        dimes: 10,
-        nickels: 5,
-        pennies: 1,
-        ones: 100,
-        fives: 500,
-        tens: 1000,
-        twenties: 2000,
-      };
+  </header>
 
-      let itemPrice = 0,
-        paid = 0,
-        change = 0;
+  <main id="main" class="wrap">
+    <h1>Change practice</h1>
+    <p class="lead">Work out what the customer gets back, then count it out.</p>
 
-      function randomPrice() {
-        return +(Math.random() * (49.99 - 0.05) + 0.05).toFixed(2);
-      }
-      function smartPaid(price) {
-        let options = [1, 5, 10, 20, 50]
-          .map((x) => Math.ceil(price / x) * x)
-          .filter((x) => x > price);
-        return options[Math.floor(Math.random() * options.length)];
-      }
-      function updateProblem() {
-        itemPrice = randomPrice();
-        paid = smartPaid(itemPrice);
-        change = Math.round((paid - itemPrice) * 100);
+    <div class="drill">
+      <section class="panel sale" aria-label="The sale">
+        <dl class="stats">
+          <div><dt>Price</dt><dd id="price"></dd></div>
+          <div><dt>Customer pays</dt><dd id="paid"></dd></div>
+        </dl>
+        <form id="totalForm" autocomplete="off" novalidate>
+          <label for="changeGuess">How much change do they get?</label>
+          <input type="text" id="changeGuess" inputmode="decimal" placeholder="3.27" maxlength="6" />
+          <div class="actions">
+            <button class="btn primary" type="submit" id="checkTotalBtn">Check</button>
+            <button class="btn" type="button" id="newProblem">New sale</button>
+          </div>
+        </form>
+        <div class="answer" id="result" role="status" aria-live="polite"></div>
+      </section>
 
-        document.getElementById(
-          "problem"
-        ).innerHTML = `<strong style="color:var(--purple)">Item price:</strong> <b>$${itemPrice.toFixed(
-          2
-        )}</b><br>
-         <strong style="color:var(--pink)">Customer gives you:</strong> <b>$${paid.toFixed(
-           2
-         )}</b>`;
-        document.getElementById("result").textContent = "";
-        document.getElementById("breakdownResult").textContent = "";
-        document.getElementById("totalForm").reset();
-        document.getElementById("breakdownForm").reset();
-        document.getElementById("breakdownForm").style.display = "none";
-        document.getElementById("changeGuess").focus();
-      }
-      function makeChange(change) {
-        let left = change;
-        const out = {};
-        for (const [key, val] of Object.entries({
-          twenties: 2000,
-          tens: 1000,
-          fives: 500,
-          ones: 100,
-          quarters: 25,
-          dimes: 10,
-          nickels: 5,
-          pennies: 1,
-        })) {
-          out[key] = Math.floor(left / val);
-          left = left % val;
-        }
-        return out;
-      }
-      // ---- Confetti ----
-      function randomColor() {
-        const colors = [
-          "var(--pink)",
-          "var(--purple)",
-          "#ffb1e6",
-          "#fff",
-          "#fad0fc",
-          "#e04897",
-        ];
-        return colors[Math.floor(Math.random() * colors.length)];
-      }
-      function confettiBurstFromButton(btn) {
-        const rect = btn.getBoundingClientRect();
-        const x = rect.left + rect.width / 2;
-        const y = rect.top + rect.height / 2;
-        confettiBurst(x, y);
-      }
-      function confettiBurst(x, y) {
-        const confetti = document.getElementById("confetti");
-        const count = 22;
-        for (let i = 0; i < count; i++) {
-          const div = document.createElement("div");
-          div.className = "confetti-piece";
-          div.style.background = randomColor();
-          div.style.left = x - 5 + (Math.random() - 0.5) * 20 + "px";
-          div.style.top = y - 9 + "px";
-          div.style.transform = `rotate(${Math.random() * 180}deg)`;
-          confetti.appendChild(div);
+      <section class="panel" id="breakdownPanel" hidden>
+        <h2>Count it out</h2>
+        <p class="hint-text">Any mix that adds up is right.</p>
+        <form id="breakdownForm" autocomplete="off">
+          <div class="money">
+            <label>$20 bills <input type="number" inputmode="numeric" min="0" id="twenties" value="0" /></label>
+            <label>$10 bills <input type="number" inputmode="numeric" min="0" id="tens" value="0" /></label>
+            <label>$5 bills <input type="number" inputmode="numeric" min="0" id="fives" value="0" /></label>
+            <label>$1 bills <input type="number" inputmode="numeric" min="0" id="ones" value="0" /></label>
+            <label>Quarters <input type="number" inputmode="numeric" min="0" id="quarters" value="0" /></label>
+            <label>Dimes <input type="number" inputmode="numeric" min="0" id="dimes" value="0" /></label>
+            <label>Nickels <input type="number" inputmode="numeric" min="0" id="nickels" value="0" /></label>
+            <label>Pennies <input type="number" inputmode="numeric" min="0" id="pennies" value="0" /></label>
+          </div>
+          <button class="btn primary" type="submit" id="breakdownBtn">Check</button>
+        </form>
+        <div class="answer" id="breakdownResult" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+    <div class="confetti" id="confetti"></div>
+  </main>
 
-          // Animate
-          setTimeout(() => {
-            const angle = Math.PI * 2 * Math.random();
-            const distance = 80 + Math.random() * 55;
-            div.style.transition = "all 2.2s cubic-bezier(0.19,1,0.22,1)";
-            div.style.transform = `translate(${Math.cos(angle) * distance}px, ${
-              Math.sin(angle) * distance
-            }px) rotate(${Math.random() * 900 - 450}deg)`;
-            div.style.opacity = 0;
-          }, 10);
-          // Remove after animation
-          setTimeout(() => confetti.removeChild(div), 2600);
-        }
-      }
-      // Step 1: Enter total change
-      document.getElementById("totalForm").onsubmit = function (e) {
-        e.preventDefault();
-        let guess = document.getElementById("changeGuess").value.trim();
-        if (!/^\d+(\.\d{2})$/.test(guess)) {
-          document.getElementById(
-            "result"
-          ).innerHTML = `<span class="wrong">Please enter in format e.g. 3.27</span>`;
-          return;
-        }
-        let guessCents = Math.round(Number(guess) * 100);
-        if (guessCents === change) {
-          document.getElementById(
-            "result"
-          ).innerHTML = `<span class="correct">✅ Yes! Now enter how to make this change:</span>`;
-          document.getElementById("breakdownForm").style.display = "";
-          document.getElementById("breakdownResult").textContent = "";
-          setTimeout(() => document.getElementById("quarters").focus(), 150);
-          confettiBurstFromButton(document.getElementById("checkTotalBtn"));
-        } else {
-          document.getElementById(
-            "result"
-          ).innerHTML = `<span class="wrong">❌ Not quite! Try again.</span>`;
-          document.getElementById("breakdownForm").style.display = "none";
-          document.getElementById("breakdownResult").textContent = "";
-        }
-      };
-      // Step 2: Enter breakdown
-      document.getElementById("breakdownForm").onsubmit = function (e) {
-        e.preventDefault();
-        let sum = 0;
-        for (const key in VALUES) {
-          const val = Number(document.getElementById(key).value) || 0;
-          sum += val * VALUES[key];
-        }
-        if (sum === change) {
-          document.getElementById(
-            "breakdownResult"
-          ).innerHTML = `<span class="correct">🎉 Perfect! That's the correct change!</span>`;
-          // Confetti from breakdown button!
-          confettiBurstFromButton(document.getElementById("breakdownBtn"));
-        } else {
-          const actual = makeChange(change);
-          let s = `<span class="wrong">❌ That's not right.<br>The correct way is:</span><ul>`;
-          for (const key of [
-            "twenties",
-            "tens",
-            "fives",
-            "ones",
-            "quarters",
-            "dimes",
-            "nickels",
-            "pennies",
-          ]) {
-            if (actual[key] > 0)
-              s += `<li>${actual[key]} × ${
-                key[0] === "$"
-                  ? key
-                  : key.charAt(0).toUpperCase() + key.slice(1)
-              }</li>`;
-          }
-          s += `</ul>`;
-          document.getElementById("breakdownResult").innerHTML = s;
-        }
-      };
-      document.getElementById("newProblem").onclick = updateProblem;
-      updateProblem();
-    </script>
-  </body>
+  <footer class="wrap foot">
+    <span>© 2026 Steven Driver · <a href="mailto:sdriver@sdriver1.me">sdriver@sdriver1.me</a></span>
+    <ul>
+      <li><a href="https://github.com/Sdriver1"><img class="mono" src="/assets/svg/brand/github.svg" alt="GitHub" /></a></li>
+      <li><a href="https://sdriver1.me/linkedin"><img class="mono" src="/assets/svg/brand/linkedin.svg" alt="LinkedIn" /></a></li>
+      <li><a href="https://discord.com/users/691506668781174824"><img class="mono" src="/assets/svg/brand/discord.svg" alt="Discord" /></a></li>
+      <li><a href="https://bsky.app/profile/sdriver1.me"><img class="mono" src="/assets/svg/brand/bluesky.svg" alt="Bluesky" /></a></li>
+      <li><a href="https://twitch.tv/sdriver1"><img class="mono" src="/assets/svg/brand/twitch.svg" alt="Twitch" /></a></li>
+      <li><a href="https://www.youtube.com/@sdriver_1"><img class="mono" src="/assets/svg/brand/youtube.svg" alt="YouTube" /></a></li>
+      <li><a href="https://www.instagram.com/sdriver_1/"><img class="mono" src="/assets/svg/brand/instagram.svg" alt="Instagram" /></a></li>
+      <li><a href="https://x.com/sdriver_1"><img class="mono" src="/assets/svg/brand/x.svg" alt="X" /></a></li>
+    </ul>
+  </footer>
+
+  <script src="/assets/js/draft.js?v=3"></script>
+  <script src="/assets/js/tools/change.js?v=20261227"></script>
+</body>
+
 </html>
