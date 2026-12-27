@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Steven Driver | Software Developer</title>
+  <!-- Remove at launch -->
+  <meta name="robots" content="noindex, nofollow" />
+
+  <meta name="description"
+    content="Steven Driver (Sdriver1) is a Computer Science student at RIT. He made Pridebot, a Discord bot in 20,000+ servers, and hosts his projects on two servers of his own." />
+  <meta name="author" content="Steven Driver" />
+  <meta name="theme-color" content="#f7f7fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#14151c" media="(prefers-color-scheme: dark)" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sdriver1.me/" />
+  <meta property="og:title" content="Steven Driver | Software Developer" />
+  <meta property="og:description"
+    content="CS student at RIT. I build Discord bots and the servers they run on, including Pridebot, used in 20,000+ Discord servers." />
+  <meta property="og:image" content="https://sdriver1.me/assets/portfolio/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Steven Driver. I build Discord bots and the servers they run on." />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Discord component embed (link preview with buttons) -->
+  <script id="discord:component-embed"
+    type="application/json">{"component":{"type":17,"accent_color":13565952,"components":[{"type":9,"components":[{"type":10,"content":"**Sdriver1 | Software Developer**"},{"type":10,"content":"CS @ RIT | Creator of **Pridebot**"}],"accessory":{"type":11,"media":{"url":"https://sdriver1.me/assets/images/profile.png"}}},{"type":14},{"type":1,"components":[{"type":2,"style":5,"label":"Portfolio","url":"https://sdriver1.me/"},{"type":2,"style":5,"label":"GitHub","url":"https://github.com/Sdriver1"},{"type":2,"style":5,"label":"Pridebot","url":"https://pridebot.xyz"}]}]}}</script>
+
+  <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+  <link rel="icon" href="/assets/svg/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/favicon.png" />
+
+  <!-- Set the saved theme before anything paints -->
+  <script>
+    try {
+      const saved = localStorage.getItem("theme");
+      if (saved) document.documentElement.dataset.theme = saved;
+    } catch {}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/draft.css?v=2" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-V0M68NMCDJ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag("js", new Date());
+    gtag("config", "G-V0M68NMCDJ");
+  </script>
+</head>
+
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Remove at launch -->
+  <aside class="draftbar" aria-label="Draft tools">
+    <strong>Draft</strong>
+    <a href="/">Current site</a>
+    <a href="/draft/404">404 page</a>
+    <a href="/assets/portfolio/og.png">Link preview image</a>
+  </aside>
+
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="me" href="#main"><img src="/assets/images/profile.png" alt="" width="36" height="36" />Steven Driver</a>
+      <nav aria-label="Main">
+        <a href="#projects">Projects</a>
+        <a href="#experience">Experience</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="hero">
+      <div class="hero-text">
+        <h1>I build Discord bots and the servers they run on.</h1>
+        <p class="lead">
+          I'm Steven Driver, or Sdriver1 online. I'm a second-year Computer Science student at RIT. I made
+          <a href="#pridebot">Pridebot</a>, which is in more than <span data-floor="servers">20,000</span> Discord
+          servers, and I host nearly everything I build on <a href="#homelab">two servers of my own</a>.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="#projects">See my projects</a>
+          <a class="btn" href="/tech_resume" target="_blank" rel="noopener">Resume (PDF)</a>
+          <a class="btn" href="https://github.com/Sdriver1" target="_blank" rel="noopener">GitHub</a>
+        </div>
+        <p class="avail">Looking for a co-op or internship from January to August 2027.</p>
+      </div>
+
+      <div class="live" aria-label="Live status">
+        <div class="live-row" id="row-discord" hidden>
+          <span class="live-key">On Discord</span>
+          <span class="live-val"><i class="dot" id="discord-dot"></i><span id="discord-text"></span></span>
+        </div>
+        <div class="live-row" id="row-doing" hidden>
+          <span class="live-key">Right now</span>
+          <span class="live-val" id="doing-text"></span>
+        </div>
+        <div class="live-row" id="row-project" hidden>
+          <span class="live-key" id="project-key">Last worked on</span>
+          <span class="live-val" id="project-text"></span>
+        </div>
+        <div class="live-row" id="row-song" hidden>
+          <span class="live-key" id="song-key">Last listened to</span>
+          <span class="live-val"><span id="song-title"></span><small id="song-artist"></small></span>
+        </div>
+        <div class="live-row" id="row-services" hidden>
+          <span class="live-key">My sites and bots</span>
+          <span class="live-val num" id="services-text"></span>
+        </div>
+        <p class="live-note">This page came from <span id="served-by">a server I run myself</span>.
+          <a href="https://status.sdriver1.dev" target="_blank" rel="noopener">See its status</a>.</p>
+      </div>
+    </section>
+
+    <section id="projects">
+      <h2>Projects</h2>
+
+      <article class="feature" id="pridebot">
+        <a class="shot" href="https://pridebot.xyz" target="_blank" rel="noopener"><img
+            src="/assets/portfolio/pridebot.webp" width="1200" height="675"
+            alt="Pridebot's website, with its rainbow logo and invite button" /></a>
+        <div class="feature-text">
+          <h3>Pridebot</h3>
+          <p>
+            An LGBTQIA+ Discord app with identity profiles, pride flag avatars, guides to sexualities, genders and
+            pronouns, and support for coming out and mental health. I founded it in 2023 and still run all of it.
+          </p>
+          <dl class="stats">
+            <div><dt>servers</dt><dd data-stat="servers">20,000+</dd></div>
+            <div><dt>members reached</dt><dd data-stat="users">1.3M+</dd></div>
+            <div><dt>commands run</dt><dd data-stat="uses">3.8M+</dd></div>
+          </dl>
+          <ul class="tech">
+            <li><img src="/assets/svg/tech/javascript.svg" alt="" />JavaScript</li>
+            <li><img src="/assets/svg/tech/nodejs.svg" alt="" />Node.js</li>
+            <li><img src="/assets/svg/tech/discordjs.svg" alt="" />Discord.js</li>
+            <li><img src="/assets/svg/tech/mongodb.svg" alt="" />MongoDB</li>
+            <li><img src="/assets/svg/tech/docker.svg" alt="" />Docker</li>
+          </ul>
+          <p class="links">
+            <a href="https://pridebot.xyz" target="_blank" rel="noopener">Website</a>
+            <a href="https://pridebot.xyz/github" target="_blank" rel="noopener">GitHub</a>
+          </p>
+        </div>
+        <div class="story">
+          <h4>Cutting its memory use by more than half</h4>
+          <div class="story-cols">
+            <p>
+              Pridebot runs as four processes with about 5,000 servers each. By October 2026, some were using 1.34 GB
+              of a 1.5 GB limit. Discord.js was keeping up to 200 messages per channel, plus everyone who had
+              written them, and the bot almost never needed any of it.
+            </p>
+            <p>
+              I turned those caches off, fetched the rare message the bot does need, and cleared unused users every
+              hour. I also started logging memory every five minutes, so I could tell a leak from normal growth. Eight
+              days later it was still flat.
+            </p>
+            <p class="before-after">
+              <span><b>1.34 GB</b> before, at worst</span>
+              <span><b>0.59 GB</b> after, at worst</span>
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="feature flip" id="homelab">
+        <a class="shot" href="https://status.sdriver1.dev" target="_blank" rel="noopener"><img
+            src="/assets/portfolio/status.webp" width="1200" height="675" loading="lazy"
+            alt="My status page, showing CPU, memory and disk use and the health of each service" /></a>
+        <div class="feature-text">
+          <h3>Homelab</h3>
+          <p>
+            Two Linux servers that run my sites and bots with Docker Compose, behind Nginx Proxy Manager, Cloudflare
+            Tunnel and Tailscale. They watch each other, take nightly backups, and report to a status page I wrote.
+          </p>
+          <ul class="tech">
+            <li><img src="/assets/svg/tech/docker.svg" alt="" loading="lazy" />Docker</li>
+            <li><img class="mono" src="/assets/svg/tech/linux.svg" alt="" loading="lazy" />Linux</li>
+            <li><img src="/assets/svg/tech/nginx.svg" alt="" loading="lazy" />Nginx</li>
+            <li><img src="/assets/svg/tech/cloudflare.svg" alt="" loading="lazy" />Cloudflare</li>
+            <li><img src="/assets/svg/tech/nodejs.svg" alt="" loading="lazy" />Node.js</li>
+          </ul>
+          <p class="links"><a href="https://status.sdriver1.dev" target="_blank" rel="noopener">Status page</a></p>
+        </div>
+        <div class="story">
+          <h4>If one server dies, the other takes over</h4>
+          <div class="failover" id="failover" data-state="normal">
+            <div class="box" id="box-main">
+              <span class="box-name">Main server</span>
+              <span class="box-state" data-main>Serving traffic</span>
+            </div>
+            <div class="wire" aria-hidden="true"><i></i></div>
+            <div class="box" id="box-standby">
+              <span class="box-name">Backup server</span>
+              <span class="box-state" data-standby>Copying code and data every minute</span>
+            </div>
+          </div>
+          <div class="failover-foot">
+            <button class="btn" id="unplug" type="button" hidden>Unplug the main server</button>
+            <p id="failover-text" aria-live="polite">
+              The backup checks the main server every 30 seconds, over both Tailscale and Cloudflare. If both have been
+              down for three minutes, it starts its own copies of this site, my status page and my Discord bot. Two
+              minutes after the main server returns, it hands them back along with any new data.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <div class="cards">
+        <article class="card">
+          <a class="shot" href="https://counter.sdriver1.dev" target="_blank" rel="noopener"><img
+              src="/assets/portfolio/counter.webp" width="960" height="540" loading="lazy"
+              alt="AdvancedCounter's website, with a Discord channel counting using square roots" /></a>
+          <h3>AdvancedCounter</h3>
+          <p>A Discord counting game where any math that gives the right number counts, like <code>sqrt(144)</code> for
+            12. It has several counting modes, leaderboards and a web dashboard.</p>
+          <p class="links"><a href="https://counter.sdriver1.dev" target="_blank" rel="noopener">Website</a>
+            <a href="https://github.com/Sdriver1/Counter" target="_blank" rel="noopener">GitHub</a></p>
+        </article>
+
+        <article class="card">
+          <div class="shot diagram" role="img"
+            aria-label="Diagram: a public redirector and a private admin panel share one SQLite database">
+            <span>Public redirects</span><b>SQLite</b><span>Private admin</span>
+          </div>
+          <h3>sdr1.link</h3>
+          <p>My URL shortener, with QR codes and click analytics. The public half only serves links. The admin panel
+            and API run in a separate container that is only reachable over Tailscale.</p>
+          <p class="links"><a href="https://sdr1.link" target="_blank" rel="noopener">Website</a></p>
+        </article>
+
+        <article class="card">
+          <div class="shot"><img src="/assets/portfolio/ufund.webp" width="960" height="540" loading="lazy"
+              alt="U-Fund's list of needs, each with a progress bar and an Add to basket button" /></div>
+          <h3>U-Fund</h3>
+          <p>A fundraising app built with a five-person team over a semester of Scrum sprints at RIT. It has a Spring
+            Boot REST API, an Angular front end, and unit and acceptance tests.</p>
+          <p class="links"><span>Class project, code is private</span></p>
+        </article>
+      </div>
+
+      <details class="more">
+        <summary><span class="btn">Show 13 more projects</span></summary>
+        <div class="more-cols">
+          <div>
+            <h3>Bots</h3>
+            <ul>
+              <li><b>portalBot</b> <span>Connects Discord communities. I built the original, which became portalNetwork
+                  Inc.</span> <a href="https://portalnet.work" target="_blank" rel="noopener">Website</a></li>
+              <li><b>SdriverBot for Discord</b> <span>My private utility bot for reminders, server alerts and the live
+                  status on this page.</span></li>
+              <li><b>SdriverBot for Twitch</b> <span>Chat and moderation commands for my channel.</span>
+                <a href="https://github.com/Sdriver1/TwitchDriverBot" target="_blank" rel="noopener">GitHub</a></li>
+            </ul>
+            <h3>Minecraft plugins</h3>
+            <ul>
+              <li><b>PridebotMC</b> <span>Pridebot commands inside Minecraft.</span>
+                <a href="https://github.com/Pridebot-Systems/PridebotMC" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://www.spigotmc.org/resources/pridebotmc.126885/" target="_blank"
+                  rel="noopener">Spigot</a></li>
+              <li><b>Pingbriel</b> <span>Lets players ping each other in custom colors. Made for Pridecord.</span>
+                <a href="https://github.com/Pridecord/Pingbriel" target="_blank" rel="noopener">GitHub</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Websites</h3>
+            <ul>
+              <li><b>Status page</b> <span>Live server graphs, health checks and incident history.</span>
+                <a href="https://status.sdriver1.dev" target="_blank" rel="noopener">Website</a></li>
+              <li><b>pridebot.xyz</b> <span>Pridebot's website, with live stats.</span>
+                <a href="https://pridebot.xyz" target="_blank" rel="noopener">Website</a>
+                <a href="https://github.com/Pridebot-Systems/Website" target="_blank" rel="noopener">GitHub</a></li>
+              <li><b>Minigames</b> <span>Minesweeper, Sudoku, 2048 and Snake.</span>
+                <a href="https://games.sdriver1.me" target="_blank" rel="noopener">Play</a></li>
+              <li><b>sdriver1.me</b> <span>This site and its subdomains, from one Express server.</span>
+                <a href="https://github.com/Sdriver1/sdriver1-web" target="_blank" rel="noopener">GitHub</a></li>
+              <li><b>youarenow.gay</b> <span>For pranking your friends.</span>
+                <a href="https://youarenow.gay" target="_blank" rel="noopener">Website</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Tools</h3>
+            <ul>
+              <li><b>Change Counting Helper</b> <span>Makes learning to count change fun.</span>
+                <a href="https://tools.sdriver1.me/change" target="_blank" rel="noopener">Website</a></li>
+              <li><b>Work Rotation Calculator</b> <span>Works out my day at work for each rotation.</span>
+                <a href="https://github.com/Sdriver1/WorkRotationTimer" target="_blank" rel="noopener">GitHub</a></li>
+              <li><b>Spelling Bee Solver</b> <span>A Chrome extension that solves the NYT puzzle.</span>
+                <a href="https://github.com/Sdriver1/SpellingBeeSolver" target="_blank" rel="noopener">GitHub</a></li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="experience">
+      <h2>Experience</h2>
+      <ol class="jobs">
+        <li>
+          <p class="when">Dec 2024 – now</p>
+          <div>
+            <h3>Software Developer Associate, <a href="https://thedeveco.com/" target="_blank" rel="noopener">devEco
+                Consulting</a></h3>
+            <p>I work on client projects and help scope, design and build internal tools that improve the
+              company's processes. I started as an intern.</p>
+          </div>
+        </li>
+        <li>
+          <p class="when">Apr 2023 – now</p>
+          <div>
+            <h3>Founder and Developer, <a href="https://pridebot.xyz" target="_blank" rel="noopener">Pridebot</a></h3>
+            <p>I own the whole product: the roadmap, the bot, the website, the hosting and every release.</p>
+          </div>
+        </li>
+        <li>
+          <p class="when">Apr 2026 – now</p>
+          <div>
+            <h3>Reviewer, <a href="https://top.gg/" target="_blank" rel="noopener">Top.gg</a></h3>
+            <p>I check submitted projects against the platform's rules and answer support tickets in a community of
+              170,000 members.</p>
+          </div>
+        </li>
+        <li>
+          <p class="when">Sep – Nov 2025</p>
+          <div>
+            <h3>Founding Developer, <a href="https://portalnet.work" target="_blank" rel="noopener">portalNetwork
+                Inc</a></h3>
+            <p>I helped design and build the first version of its Discord bot and web interface, including custom APIs,
+              then supported it through its early rollout.</p>
+          </div>
+        </li>
+      </ol>
+      <p class="also">
+        I'm also an administrator in the <a href="https://discord.gg/deveco" target="_blank" rel="noopener">devEco
+          Discord community</a> and beta tested <a href="https://wouldyoubot.gg/" target="_blank" rel="noopener">Would You
+          Bot</a> until June 2026.
+      </p>
+
+      <div class="quotes">
+        <figure>
+          <blockquote>“He brings a remarkable combination of creativity, initiative, and determination. […] He
+            communicates clearly, follows through on responsibilities, and has never once shown signs of carelessness or
+            neglect.”</blockquote>
+          <figcaption><img src="/assets/portfolio/robert.webp" alt="" width="44" height="44" loading="lazy" />
+            <span><a href="https://linktr.ee/robertwolff" target="_blank" rel="noopener">Robert Wolff</a><br />Founder,
+              devEco Community</span></figcaption>
+        </figure>
+        <figure>
+          <blockquote>“He has been a huge help with improving a few of my projects. […] He has an entrepreneurial mindset
+            that has been a great asset to my startups.”</blockquote>
+          <figcaption><img src="/assets/portfolio/billy.webp" alt="" width="44" height="44" loading="lazy" />
+            <span><b>ThyBilly</b><br />CEO and Founder, Bumpy.gg and Interly</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="about">
+      <h2>About</h2>
+      <div class="about">
+        <div>
+          <p>
+            I'm <span id="age">19</span>, use he/him pronouns, and live in New York. I'm in RIT's Class of 2030. I
+            mostly write JavaScript and TypeScript on Node.js, with Java and Python for classes and side projects.
+          </p>
+          <p>
+            Away from the keyboard, I've been a lifeguard and swim instructor since 2023.
+          </p>
+          <h3>Certifications</h3>
+          <ul class="certs">
+            <li><a href="https://www.credly.com/badges/e696d60d-5256-4766-bef0-33b16c37d416" target="_blank"
+                rel="noopener">Website Development and Design</a>, RIT Certified, 2024</li>
+            <li>National Youth Leadership Training and Life Scout, Boy Scouts of America</li>
+          </ul>
+        </div>
+        <dl class="skills">
+          <div><dt>Languages</dt><dd>JavaScript, TypeScript, Java, Python, SQL, HTML, CSS</dd></div>
+          <div><dt>Frameworks</dt><dd>Node.js, Express, Discord.js, React, Angular, Spring Boot</dd></div>
+          <div><dt>Databases</dt><dd>MongoDB, Mongoose, SQLite, Prisma</dd></div>
+          <div><dt>Infrastructure</dt><dd>Docker, Linux, Nginx Proxy Manager, Cloudflare Tunnel, Tailscale, Git</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="contact" class="contact">
+      <h2>Get in touch</h2>
+      <p>About a co-op, a project, or just to say hi.</p>
+      <div class="actions">
+        <a class="btn primary" href="mailto:sdriver@sdriver1.me">sdriver@sdriver1.me</a>
+        <a class="btn" href="/linkedin" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <span>© 2026 Steven Driver</span>
+    <ul>
+      <li><a href="https://github.com/Sdriver1"><img class="mono" src="/assets/svg/brand/github.svg" alt="GitHub" /></a></li>
+      <li><a href="https://discord.com/users/691506668781174824"><img class="mono" src="/assets/svg/brand/discord.svg" alt="Discord" /></a></li>
+      <li><a href="https://bsky.app/profile/sdriver1.me"><img class="mono" src="/assets/svg/brand/bluesky.svg" alt="Bluesky" /></a></li>
+      <li><a href="https://twitch.tv/sdriver1"><img class="mono" src="/assets/svg/brand/twitch.svg" alt="Twitch" /></a></li>
+      <li><a href="https://www.youtube.com/@sdriver_1"><img class="mono" src="/assets/svg/brand/youtube.svg" alt="YouTube" /></a></li>
+      <li><a href="https://www.instagram.com/sdriver_1/"><img class="mono" src="/assets/svg/brand/instagram.svg" alt="Instagram" /></a></li>
+      <li><a href="https://x.com/sdriver_1"><img class="mono" src="/assets/svg/brand/x.svg" alt="X" /></a></li>
+    </ul>
+  </footer>
+
+  <script src="/assets/js/draft.js?v=3"></script>
+</body>
+
+</html>

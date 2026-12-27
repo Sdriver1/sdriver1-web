@@ -28,10 +28,7 @@ const PATHS = {
     "../../../public/assets/data/visitorCount.json",
   ),
   CLICK_COUNT: join(__dirname, "../../../public/assets/data/clickCount.json"),
-  NYT_DATA_DIR: join(__dirname, "../../../public/assets/data"),
-  NYT_WORDLE: join(__dirname, "../../../public/assets/data/nyt-wordle.json"),
-  NYT_CONNECTIONS: join(__dirname, "../../../public/assets/data/nyt-connections.json"),
-  NYT_SPELLINGBEE: join(__dirname, "../../../public/assets/data/nyt-spellingbee.json"),
+  DATA: join(__dirname, "../../../public/assets/data"),
 };
 
 // ======================== SHARED MIDDLEWARE ========================
@@ -259,6 +256,7 @@ class CounterManager {
   }
 }
 
+fs.mkdirSync(PATHS.DATA, { recursive: true });
 const visitorCounter = new CounterManager(PATHS.VISITOR_COUNT);
 const clickCounter = new CounterManager(PATHS.CLICK_COUNT);
 
@@ -292,9 +290,71 @@ function createMainServer() {
   app.get("/", pageCache, (req, res) =>
     res.sendFile(join(PATHS.PUBLIC, "sites/index.html")),
   );
-  app.get("/nytgames", pageCache, (req, res) =>
-    res.sendFile(join(PATHS.PUBLIC, "sites/nytgames.html")),
+  app.get("/sitemap.xml", (req, res) =>
+    res.sendFile(join(PATHS.PUBLIC, "sites/sitemap.xml")),
   );
+
+  // Live server facts for the homepage. The status page only answers its own
+  // origin, so fetch it here and pass on nothing beyond what the page shows.
+  const STATUS_URL = process.env.STATUS_URL || "http://statuspage:3001";
+  const readStatus = async (path) => {
+    const res = await fetch(`${STATUS_URL}${path}`, { signal: AbortSignal.timeout(3000) });
+    if (!res.ok) throw new Error(`${path} returned ${res.status}`);
+    return res.json();
+  };
+  // Written by ~/homelab/latest-project.sh every few minutes
+  const readProject = () => {
+    try {
+      return JSON.parse(fs.readFileSync(join(PATHS.DATA, "latest-project.json"), "utf8"));
+    } catch {
+      return null;
+    }
+  };
+  let homelab = { at: 0, data: null };
+  app.get("/api/homelab", async (req, res) => {
+    try {
+      if (Date.now() - homelab.at > 15000) {
+        const [summary, { services }] = await Promise.all([
+          readStatus("/api/summary"),
+          readStatus("/api/services"),
+        ]);
+        const days = /^(\d+)d/.exec(summary.uptimeFormatted || "");
+        homelab = {
+          at: Date.now(),
+          data: {
+            server: summary.standbyNotice ? "backup" : "main",
+            uptimeDays: days ? Number(days[1]) : null,
+            servicesUp: services.filter((s) => s.status === "operational").length,
+            servicesTotal: services.length,
+          },
+        };
+      }
+      res.set("Cache-Control", "no-cache").json(homelab.data);
+    } catch (err) {
+      console.error("[homelab]", err.message);
+      res.status(503).json({ error: "Status unavailable" });
+    }
+  });
+  app.get("/api/project", (req, res) => {
+    const project = readProject();
+    res.set("Cache-Control", "no-cache");
+    if (project) res.json(project);
+    else res.status(404).json({ error: "Unknown" });
+  });
+
+  // Homepage redesign preview. To launch it: serve draft.html at "/", drop the
+  // draft bar and noindex tag from it, and move the 404 handler below to app.use.
+  app.use("/draft", (req, res, next) => {
+    res.set({ "X-Robots-Tag": "noindex", "Cache-Control": "no-cache" });
+    next();
+  });
+  app.get("/draft", (req, res) =>
+    res.sendFile(join(PATHS.PUBLIC, "sites/draft.html"), { cacheControl: false }),
+  );
+  app.use("/draft", (req, res) =>
+    res.status(404).sendFile(join(PATHS.PUBLIC, "sites/404.html"), { cacheControl: false }),
+  );
+
   app.get("/github", pageCache, (req, res) =>
     res.sendFile(join(PATHS.PUBLIC, "redirects/github.html")),
   );
@@ -319,100 +379,6 @@ function createMainServer() {
   app.get(["/resume", "/resumepng"], (req, res) =>
     res.redirect(301, "/tech_resume"),
   );
-
-  // ======================== NYT STATS ROUTES ========================
-  // Ensure data directory exists on first use
-  fs.mkdirSync(PATHS.NYT_DATA_DIR, { recursive: true });
-
-  // Shared helper — validates body, logs, writes to disk, responds
-  function saveNytJson(filePath, game, req, res) {
-    const body = req.body;
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      return res.status(400).json({ ok: false, error: "Invalid payload" });
-    }
-    const timestamp = new Date().toISOString();
-    const ip = req.headers["x-forwarded-for"] || req.socket.remoteAddress;
-    console.log(`📊 NYT ${game} Stats Received`);
-    console.log("  Timestamp:", timestamp);
-    console.log("  IP:", ip);
-    console.log("  Body:", JSON.stringify(body, null, 2));
-    fs.writeFileSync(filePath, JSON.stringify(body, null, 2));
-    res.json({ ok: true, saved: game });
-  }
-
-  // Shared helper — reads a JSON file safely, returns parsed object or null
-  function readNytJson(filePath) {
-    if (!fs.existsSync(filePath)) return null;
-    const raw = fs.readFileSync(filePath, "utf8").trim();
-    if (!raw) return null;
-    return JSON.parse(raw); // let caller catch parse errors
-  }
-
-  // GET routes — serve saved JSON files to the frontend
-  app.get("/api/nytstats/wordle", (_req, res) => {
-    try {
-      const data = readNytJson(PATHS.NYT_WORDLE);
-      if (!data) return res.status(404).json({ ok: false, error: "No data yet" });
-      res.set("Cache-Control", "no-cache");
-      res.json(data);
-    } catch (err) {
-      console.error("[NYT Wordle] GET error:", err);
-      res.status(500).json({ ok: false, error: "Failed to read" });
-    }
-  });
-
-  app.get("/api/nytstats/connect", (_req, res) => {
-    try {
-      const data = readNytJson(PATHS.NYT_CONNECTIONS);
-      if (!data) return res.status(404).json({ ok: false, error: "No data yet" });
-      res.set("Cache-Control", "no-cache");
-      res.json(data);
-    } catch (err) {
-      console.error("[NYT Connections] GET error:", err);
-      res.status(500).json({ ok: false, error: "Failed to read" });
-    }
-  });
-
-  app.get("/api/nytstats/spelling", (_req, res) => {
-    try {
-      const data = readNytJson(PATHS.NYT_SPELLINGBEE);
-      if (!data) return res.status(404).json({ ok: false, error: "No data yet" });
-      res.set("Cache-Control", "no-cache");
-      res.json(data);
-    } catch (err) {
-      console.error("[NYT Spelling Bee] GET error:", err);
-      res.status(500).json({ ok: false, error: "Failed to read" });
-    }
-  });
-
-  // POST routes — receive data from the Chrome extension
-  app.post("/api/nytstats/wordle", (req, res) => {
-    try {
-      saveNytJson(PATHS.NYT_WORDLE, "wordle", req, res);
-    } catch (err) {
-      console.error("[NYT Wordle] POST error:", err);
-      res.status(500).json({ ok: false, error: "Server error" });
-    }
-  });
-
-  app.post("/api/nytstats/connect", (req, res) => {
-    try {
-      saveNytJson(PATHS.NYT_CONNECTIONS, "connections", req, res);
-    } catch (err) {
-      console.error("[NYT Connections] POST error:", err);
-      res.status(500).json({ ok: false, error: "Server error" });
-    }
-  });
-
-  app.post("/api/nytstats/spelling", (req, res) => {
-    try {
-      saveNytJson(PATHS.NYT_SPELLINGBEE, "spelling", req, res);
-    } catch (err) {
-      console.error("[NYT Spelling Bee] POST error:", err);
-      res.status(500).json({ ok: false, error: "Server error" });
-    }
-  });
-  // =================================================================
 
   app.use(errorHandler);
   app.listen(PORTS.MAIN, () =>

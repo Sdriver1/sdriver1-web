@@ -101,16 +101,12 @@ function setupNavigation() {
 
 // --- Dynamic Age Calculation ---
 function updateAge() {
-  function calculateAge(birth) {
-    const now = new Date();
-    let age = now.getFullYear() - birth.getFullYear();
-    const m = now.getMonth() - birth.getMonth();
-    if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) age--;
-    return age;
-  }
-  const birthDate = new Date("2007-08-04");
+  // Rolls over on September 1 rather than the real date, so the page
+  // doesn't publish a full date of birth.
+  const now = new Date();
+  const age = now.getFullYear() - 2007 - (now.getMonth() < 8 ? 1 : 0);
   const el = document.getElementById("age");
-  if (el) el.textContent = calculateAge(birthDate);
+  if (el) el.textContent = age;
 }
 
 // --- Fetch and Update Stats ---
@@ -191,24 +187,25 @@ const activityIcons = {
 
 let lastActivityHtml = "";
 
+// Song and app names come from other services, so never trust them as HTML
+function escapeHtml(text) {
+  const el = document.createElement("span");
+  el.textContent = text;
+  return el.innerHTML;
+}
+
 function renderActivities(data) {
   const acts = (data.activities || [])
     .map((a) => {
       if (a.name === "Spotify" && a.details && a.state) {
-        return `<div class="activity-item">${activityIcons["listening to music"]}<span>Listening to: ${a.details} by ${a.state}</span></div>`;
+        return `<div class="activity-item">${activityIcons["listening to music"]}<span>Listening to: ${escapeHtml(a.details)} by ${escapeHtml(a.state)}</span></div>`;
       }
-      if (a.name === "Visual Studio Code" && a.details) {
-        let file = a.details.replace(/^Editing\s+/, "");
-        let workspace =
-          a.state && a.state.startsWith("Workspace: ")
-            ? a.state.replace("Workspace: ", "")
-            : "";
-        return `<div class="activity-item">${activityIcons.coding
-          }<span>Coding: ${file}${workspace ? " in " + workspace : ""
-          }</span></div>`;
+      // App name only: the file and workspace names are private
+      if (a.name === "Visual Studio Code") {
+        return `<div class="activity-item">${activityIcons.coding}<span>Coding in Visual Studio Code</span></div>`;
       }
-      if (a.type === 0 && a.name && a.name !== "Visual Studio Code") {
-        return `<div class="activity-item">${activityIcons.playing}<span>Playing: ${a.name}</span></div>`;
+      if (a.type === 0 && a.name) {
+        return `<div class="activity-item">${activityIcons.playing}<span>Playing: ${escapeHtml(a.name)}</span></div>`;
       }
       return null;
     })
@@ -420,7 +417,9 @@ function setupScrollAnimations() {
       });
     },
     {
-      threshold: 0.1,
+      // Any visible pixel counts. A percentage threshold can never be met by a
+      // section many times taller than the screen, which hid Projects on phones.
+      threshold: 0,
       rootMargin: "0px 0px -50px 0px",
     }
   );

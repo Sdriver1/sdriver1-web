@@ -125,15 +125,18 @@ body {
   animation: fadeInUp 0.8s ease-out;
 }
 
-section {
-  opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-}
+/* Only hide content that JavaScript will reveal again */
+@media (scripting: enabled) {
+  section {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  }
 
-section.visible {
-  opacity: 1;
-  transform: translateY(0);
+  section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* === Header & Navigation === */
@@ -487,9 +490,13 @@ section {
   margin-bottom: 1.1rem;
   margin-left: 0;
   margin-right: 0;
-  opacity: 0;
-  transform: translateY(40px);
-  transition: opacity 0.6s, transform 0.6s;
+}
+@media (scripting: enabled) {
+  .timeline-group .timeline-item {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.6s, transform 0.6s;
+  }
 }
 .timeline-group .timeline-item:last-child {
   margin-bottom: 0;
