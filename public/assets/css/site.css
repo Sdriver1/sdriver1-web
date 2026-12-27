@@ -1,5 +1,5 @@
-/* Homepage draft, plus the header, buttons, footer and colors for the games
-   and tools sites (see apps.css). Shares nothing with index.css. */
+/* The homepage, plus the header, buttons, footer and colors for the games and
+   tools sites (see apps.css). Bump ?v= in every page that loads it. */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#f7f7fb, #14151c);
@@ -40,10 +40,6 @@ main > section { padding-block: 72px 0; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .mono { filter: invert(1); }
 }
-
-/* Draft-only bar */
-.draftbar { display: flex; flex-wrap: wrap; gap: 4px 20px; justify-content: center; padding: 8px 16px; font-size: 0.85rem; background: #ffe08a; color: #2b2200; }
-.draftbar a { color: inherit; }
 
 /* Header */
 .top { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
@@ -198,7 +194,7 @@ main > section { padding-block: 72px 0; }
   .feature.flip > .shot { order: 0; }
   .story-cols { grid-template-columns: 1fr; }
   .before-after { flex-direction: row; gap: 32px; padding: 0; border: 0; }
-  .cards, .more-cols { grid-template-columns: 1fr; }
+  .cards, .more-cols { grid-template-columns: minmax(0, 1fr); }
   .cards { gap: 48px; }
   .more-cols { gap: 0; }
   .diagram { font-size: 0.95rem; }

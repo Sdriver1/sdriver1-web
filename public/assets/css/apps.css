@@ -1,4 +1,4 @@
-/* Games and tools sites. Loads after draft.css, which supplies the colors,
+/* Games and tools sites. Loads after site.css, which supplies the colors,
    header, buttons and footer. */
 :root {
   --tile: light-dark(#cdd2ea, #3d425a);

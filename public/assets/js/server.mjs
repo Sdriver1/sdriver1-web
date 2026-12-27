@@ -342,18 +342,8 @@ function createMainServer() {
     else res.status(404).json({ error: "Unknown" });
   });
 
-  // Homepage redesign preview. To launch it: serve draft.html at "/", drop the
-  // draft bar and noindex tag from it, and move the 404 handler below to app.use.
-  app.use("/draft", (req, res, next) => {
-    res.set({ "X-Robots-Tag": "noindex", "Cache-Control": "no-cache" });
-    next();
-  });
-  app.get("/draft", (req, res) =>
-    res.sendFile(join(PATHS.PUBLIC, "sites/draft.html"), { cacheControl: false }),
-  );
-  app.use("/draft", (req, res) =>
-    res.status(404).sendFile(join(PATHS.PUBLIC, "sites/404.html"), { cacheControl: false }),
-  );
+  // The old preview address
+  app.get("/draft", (req, res) => res.redirect(302, "/"));
 
   app.get("/github", pageCache, (req, res) =>
     res.sendFile(join(PATHS.PUBLIC, "redirects/github.html")),
@@ -378,6 +368,13 @@ function createMainServer() {
   // Legacy single-resume URLs — keep old links working
   app.get(["/resume", "/resumepng"], (req, res) =>
     res.redirect(301, "/tech_resume"),
+  );
+
+  app.use((req, res) =>
+    res
+      .status(404)
+      .set("Cache-Control", "no-cache")
+      .sendFile(join(PATHS.PUBLIC, "sites/404.html"), { cacheControl: false }),
   );
 
   app.use(errorHandler);
