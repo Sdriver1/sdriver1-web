@@ -60,6 +60,7 @@ if ($("projects")) {
   // --- Discord status, project and song. Rows hide when there is nothing to show ---
   const BOT = "https://sbot1-api.sdriver1.dev";
   const STATUS = { online: "Online", idle: "Idle", dnd: "Do not disturb", offline: "Offline" };
+  const HIDDEN_GAMES = ["Bongo Cat"]; // never shown under "Right now"
 
   function ago(date) {
     const midnight = (d) => new Date(d).setHours(0, 0, 0, 0);
@@ -101,8 +102,9 @@ if ($("projects")) {
     $("discord-dot").dataset.s = presence?.status || "";
 
     const activities = rich?.activities || [];
-    const isCoding = (a) => a.name === "Visual Studio Code";
-    const game = activities.find((a) => a.type === 0 && a.name && !isCoding(a));
+    const isCoding = (a) => a.name === "Visual Studio Code" || a.name === "Code";
+    const isHidden = (a) => HIDDEN_GAMES.includes(a.name);
+    const game = activities.find((a) => a.type === 0 && a.name && !isCoding(a) && !isHidden(a));
     $("row-doing").hidden = !game;
     $("doing-text").textContent = game ? `Playing ${game.name}` : "";
 

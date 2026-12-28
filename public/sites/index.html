@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Steven Driver | Software Developer</title>
   <meta name="description"
-    content="Steven Driver (Sdriver1) is a Computer Science student at RIT. He made Pridebot, a Discord bot in 20,000+ servers, and hosts his projects on two servers of his own." />
+    content="Steven Driver (Sdriver1) is a second-year Computer Science student at RIT. His main project is Pridebot, an LGBTQIA+ Discord bot in 20,000+ servers." />
   <meta name="author" content="Steven Driver" />
   <meta name="theme-color" content="#f7f7fb" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#14151c" media="(prefers-color-scheme: dark)" />
@@ -15,11 +15,11 @@
   <meta property="og:url" content="https://sdriver1.me/" />
   <meta property="og:title" content="Steven Driver | Software Developer" />
   <meta property="og:description"
-    content="CS student at RIT. I build Discord bots and the servers they run on, including Pridebot, used in 20,000+ Discord servers." />
-  <meta property="og:image" content="https://sdriver1.me/assets/portfolio/og.png" />
+    content="I'm a second-year CS student at RIT. My main project is Pridebot, an LGBTQIA+ Discord bot in 20,000+ servers." />
+  <meta property="og:image" content="https://sdriver1.me/assets/portfolio/og.png?v=2" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Steven Driver. I build Discord bots and the servers they run on." />
+  <meta property="og:image:alt" content="Hi, I'm Steven Driver. I make Discord bots." />
   <meta name="twitter:card" content="summary_large_image" />
 
   <!-- Discord component embed (link preview with buttons) -->
@@ -77,11 +77,11 @@
   <main id="main" class="wrap">
     <section class="hero">
       <div class="hero-text">
-        <h1>I build Discord bots and the servers they run on.</h1>
+        <h1>Hi, I'm Steven Driver</h1>
         <p class="lead">
-          I'm Steven Driver, or Sdriver1 online. I'm a second-year Computer Science student at RIT. I made
-          <a href="#pridebot">Pridebot</a>, which is in more than <span data-floor="servers">20,000</span> Discord
-          servers, and I host nearly everything I build on <a href="#homelab">two servers of my own</a>.
+          I go by Sdriver1 online, and I'm a second-year Computer Science student at RIT. My main project is
+          <a href="#pridebot">Pridebot</a>, an LGBTQIA+ bot in over <span data-floor="servers">20,000</span> Discord servers.
+          Nearly everything I make is self-hosted on my <a href="#homelab">homelab</a>.
         </p>
         <div class="actions">
           <a class="btn primary" href="#projects">See my projects</a>
@@ -112,7 +112,7 @@
           <span class="live-key">My sites and bots</span>
           <span class="live-val num" id="services-text"></span>
         </div>
-        <p class="live-note">This page came from <span id="served-by">a server I run myself</span>.
+        <p class="live-note">This page came from <span id="served-by">my homelab</span>.
           <a href="https://status.sdriver1.dev" target="_blank" rel="noopener">See its status</a>.
         </p>
       </div>
@@ -129,7 +129,7 @@
           <h3>Pridebot</h3>
           <p>
             An LGBTQIA+ Discord app with identity profiles, pride flag avatars, guides to sexualities, genders and
-            pronouns, and support for coming out and mental health. I founded it in 2023 and still run all of it.
+            pronouns, and support for coming out and mental health. I started it in April 2023.
           </p>
           <dl class="stats">
             <div>
@@ -163,14 +163,15 @@
           </summary>
           <div class="story-cols">
             <p>
-              Pridebot runs as four processes with about 5,000 servers each. By October 2026, some were using 1.34 GB
-              of a 1.5 GB limit. Discord.js was keeping up to 200 messages per channel, plus everyone who had
-              written them, and the bot almost never needed any of it.
+              Pridebot is split into four processes, and each one handles about 5,000 servers. In October 2026 some of
+              them were up to 1.34 GB of memory, with a limit of 1.5 GB. Most of the problem was Discord.js saving up to
+              200 messages for every channel, along with the people who sent them. Pridebot hardly ever looks at old
+              messages.
             </p>
             <p>
-              I turned those caches off, fetched the rare message the bot does need, and cleared unused users every
-              hour. I also started logging memory every five minutes, so I could tell a leak from normal growth. Eight
-              days later it was still flat.
+              I turned that caching off, so now the bot only fetches a message when it needs one. It also clears out
+              unused users every hour. To check that there wasn't a leak too, I logged the memory every five minutes and
+              watched it for eight days, and it stayed level.
             </p>
             <p class="before-after">
               <span><b>1.34 GB</b> before, at worst</span>
@@ -187,8 +188,9 @@
         <div class="feature-text">
           <h3>Homelab</h3>
           <p>
-            Two Linux servers that run my sites and bots with Docker Compose, behind Nginx Proxy Manager, Cloudflare
-            Tunnel and Tailscale. They watch each other, take nightly backups, and report to a status page I wrote.
+            My two Linux servers, where my sites and bots run in Docker Compose behind Nginx Proxy Manager, Cloudflare
+            Tunnel and Tailscale. Each one checks on the other, and there are backups every night. I also made a status
+            page so I can see how they're doing.
           </p>
           <ul class="tech">
             <li><img src="/assets/svg/tech/docker.svg" alt="" loading="lazy" />Docker</li>
@@ -201,7 +203,7 @@
         </div>
         <details class="story">
           <summary>
-            <h4>If one server dies, the other takes over</h4>
+            <h4>What happens when my main server goes down</h4>
           </summary>
           <div class="failover" id="failover" data-state="normal">
             <div class="box" id="box-main">
@@ -217,9 +219,10 @@
           <div class="failover-foot">
             <button class="btn" id="unplug" type="button" hidden>Unplug the main server</button>
             <p id="failover-text" aria-live="polite">
-              The backup checks the main server every 30 seconds, over both Tailscale and Cloudflare. If both have been
-              down for three minutes, it starts its own copies of this site, my status page and my Discord bot. Two
-              minutes after the main server returns, it hands them back along with any new data.
+              My backup server checks on the main one every 30 seconds through Tailscale and Cloudflare. If it can't get
+              through on either for three minutes, it starts up its own copies of this site, my status page and my
+              Discord bot. Once the main server has been back for two minutes, everything moves back over with any new
+              data.
             </p>
           </div>
         </details>
@@ -244,8 +247,8 @@
             <span>Public redirects</span><b>SQLite</b><span>Private admin</span>
           </div>
           <h3>sdr1.link</h3>
-          <p>My URL shortener, with QR codes and click analytics. The public half only serves links. The admin panel
-            and API run in a separate container that is only reachable over Tailscale.</p>
+          <p>My URL shortener, with QR codes and click analytics. It's split into two containers so the
+            links can be public while the admin panel and API stay on Tailscale.</p>
           <p class="links"><a href="https://sdr1.link" target="_blank" rel="noopener">Website</a></p>
         </article>
 
@@ -267,8 +270,8 @@
             <ul>
               <li><b>portalBot</b> <span>Connects Discord communities. I built the original, which became portalNetwork
                   Inc.</span> <a href="https://portalnet.work" target="_blank" rel="noopener">Website</a></li>
-              <li><b>SdriverBot for Discord</b> <span>My private utility bot for reminders, server alerts and the live
-                  status on this page.</span></li>
+              <li><b>SdriverBot for Discord</b> <span>My personal utility bot. It handles my reminders, DMs me if
+                  something goes down, and gives this page my live status.</span></li>
               <li><b>SdriverBot for Twitch</b> <span>Chat and moderation commands for my channel.</span>
                 <a href="https://github.com/Sdriver1/TwitchDriverBot" target="_blank" rel="noopener">GitHub</a>
               </li>
@@ -333,15 +336,16 @@
           <div>
             <h3>Software Developer Associate, <a href="https://thedeveco.com/" target="_blank" rel="noopener">devEco
                 Consulting</a></h3>
-            <p>I work on client projects and help scope, design and build internal tools that improve the
-              company's processes. I started as an intern.</p>
+            <p>I started here as an intern. Now I work on client projects and help scope, design and build internal
+              tools that improve the company's processes.</p>
           </div>
         </li>
         <li>
           <p class="when">Apr 2023 – now</p>
           <div>
             <h3>Founder and Developer, <a href="https://pridebot.xyz" target="_blank" rel="noopener">Pridebot</a></h3>
-            <p>I own the whole product: the roadmap, the bot, the website, the hosting and every release.</p>
+            <p>I develop the bot and its website, decide what gets added next, and take care of the hosting and
+              releases.</p>
           </div>
         </li>
         <li>
@@ -464,7 +468,7 @@
     </div>
   </footer>
 
-  <script src="/assets/js/site.js?v=20261227"></script>
+  <script src="/assets/js/site.js?v=20261227c"></script>
 </body>
 
 </html>
